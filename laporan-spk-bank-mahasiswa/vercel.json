@@ -10,15 +10,6 @@
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
       ]
-    },
-    {
-      "source": "/(css|js)/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
-      ]
     }
-  ],
-  "rewrites": [
-    { "source": "/((?!css/|js/|.*\\..*).*)", "destination": "/index.html" }
   ]
 }

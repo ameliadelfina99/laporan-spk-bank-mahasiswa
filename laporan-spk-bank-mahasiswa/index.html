@@ -3,978 +3,1857 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laporan SPK Pemilihan Bank Terbaik bagi Mahasiswa (AHP &amp; SAW) — UPN “Veteran” Jawa Timur</title>
-  <meta name="description" content="Laporan berbasis website dan aplikasi Sistem Pendukung Keputusan Pemilihan Bank Terbaik bagi Mahasiswa menggunakan metode AHP dan SAW (30 produk tabungan RIPLAY)." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <title>SPK Pemilihan Bank Terbaik untuk Mahasiswa — AHP &amp; SAW</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-btn.active {
+      background-color: #1e3a5f;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 41, 66, 0.25);
+    }
+    .subtab-btn.active {
+      border-bottom: 2px solid #2563eb;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      border-collapse: collapse;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .toast-enter {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      header, footer, #statusBanner, #toastContainer, #altModal, .no-print {
+        display: none !important;
+      }
+      body { background: #fff !important; font-size: 10pt; }
+      main { max-width: 100% !important; padding: 0 !important; }
+      .view-section { display: none !important; }
+      #view-laporan { display: block !important; }
+      .shadow-sm, .shadow-md { box-shadow: none !important; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
 </head>
-<body>
-  <!-- Mobile Top Header -->
-  <header class="mobile-header no-print">
-    <div class="mobile-brand">
-      <button class="icon-btn" id="btn-open-sidebar" aria-label="Buka Daftar Isi"></button>
-      <span id="mobile-crest"></span>
-      <span class="mobile-brand-title">Laporan SPK Bank Mahasiswa</span>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Navigation -->
+  <header class="bg-[#0f2942] text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-400/30 flex items-center justify-center shrink-0">
+            <i data-lucide="landmark" class="w-5 h-5 text-blue-300"></i>
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">SPK Bank Mahasiswa</h1>
+            <p class="text-[11px] text-slate-300 truncate">Metode AHP + SAW · UPN &ldquo;Veteran&rdquo; Jawa Timur</p>
+          </div>
+        </div>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Navigasi Utama">
+          <button type="button" data-tab="dashboard" class="tab-btn active px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Menu Utama
+          </button>
+          <button type="button" data-tab="data" class="tab-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+            <i data-lucide="database" class="w-4 h-4"></i> Data RIPLAY (30)
+          </button>
+          <button type="button" data-tab="ahp" class="tab-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+            <i data-lucide="scale" class="w-4 h-4"></i> Perhitungan AHP
+          </button>
+          <button type="button" data-tab="saw" class="tab-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+            <i data-lucide="calculator" class="w-4 h-4"></i> Perhitungan SAW
+          </button>
+          <button type="button" data-tab="evaluasi" class="tab-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Evaluasi &amp; Sensitivitas
+          </button>
+          <button type="button" data-tab="laporan" class="tab-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-4 h-4"></i> Laporan
+          </button>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button type="button" id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-200 hover:bg-white/10" aria-label="Buka menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <div id="mobileNav" class="hidden lg:hidden pb-3 space-y-1">
+        <button type="button" data-tab="dashboard" class="tab-btn active w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10">Menu Utama</button>
+        <button type="button" data-tab="data" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10">Data RIPLAY (30)</button>
+        <button type="button" data-tab="ahp" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10">Perhitungan AHP</button>
+        <button type="button" data-tab="saw" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10">Perhitungan SAW</button>
+        <button type="button" data-tab="evaluasi" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10">Evaluasi &amp; Sensitivitas</button>
+        <button type="button" data-tab="laporan" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10">Laporan</button>
+      </div>
     </div>
-    <button class="btn btn-sm" id="btn-mobile-print" title="Cetak / Simpan PDF"></button>
   </header>
 
-  <div class="sidebar-backdrop no-print" id="sidebar-backdrop"></div>
-
-  <div class="app-shell">
-    <!-- Sticky Sidebar TOC -->
-    <aside class="sidebar no-print" id="sidebar" aria-label="Navigasi Laporan">
-      <div class="sidebar-header">
-        <div class="brand-lockup">
-          <div id="sidebar-crest"></div>
-          <div class="brand-text">
-            <h1>SPK Bank Mahasiswa</h1>
-            <span>AHP &amp; SAW · UPN Jatim 2026</span>
-          </div>
-        </div>
-        <button class="icon-btn sidebar-close" id="btn-close-sidebar" aria-label="Tutup Menu"></button>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Status Banner -->
+    <div id="statusBanner" class="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-sm text-amber-900">
+      <div class="flex items-start sm:items-center gap-2.5">
+        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0"></i>
+        <span id="statusBannerText">Memuat data perhitungan AHP &amp; SAW...</span>
       </div>
-
-      <!-- Mode Switcher: Excel (5 Resp) vs PDF Draft (1 Resp) -->
-      <div class="sidebar-mode">
-        <div class="mode-label">
-          <span>Sumber Bobot AHP</span>
-          <span id="sidebar-cr-badge" class="badge badge-emerald">CR Valid</span>
-        </div>
-        <div class="segmented" role="tablist" aria-label="Pilih Mode Dataset AHP">
-          <button type="button" id="mode-excel" class="active" role="tab" aria-selected="true">Excel (5 Resp.)</button>
-          <button type="button" id="mode-pdf" role="tab" aria-selected="false">Draf PDF (1 Resp.)</button>
-        </div>
-        <p class="mode-hint" id="mode-hint">Menggunakan Geometric Mean 5 responden dari workbook Excel (CR = 0,0075).</p>
-        <div class="dirty-bar" id="dirty-bar">
-          <span>Data diubah lokal</span>
-          <button type="button" id="btn-reset-all"></button>
-        </div>
-      </div>
-
-      <!-- Table of Contents -->
-      <nav class="sidebar-nav" id="sidebar-nav">
-        <div class="nav-group">
-          <a href="#sampul" class="nav-link active" data-section="sampul"><span class="ico-book"></span> Halaman Sampul</a>
-        </div>
-        <div class="nav-group">
-          <a href="#bab-1" class="nav-link" data-section="bab-1"><span class="ico-layers"></span> 1. Studi Kasus &amp; Data</a>
-          <a href="#sec-1-1" class="nav-sub" data-section="sec-1-1">1.1 Profil &amp; Permasalahan</a>
-          <a href="#sec-1-2" class="nav-sub" data-section="sec-1-2">1.2 Kriteria &amp; Skala (1–5)</a>
-          <a href="#sec-1-3" class="nav-sub" data-section="sec-1-3">1.3 Data 30 RIPLAY Resmi</a>
-        </div>
-        <div class="nav-group">
-          <a href="#bab-2" class="nav-link" data-section="bab-2"><span class="ico-calc"></span> 2. Perhitungan AHP &amp; SAW</a>
-          <a href="#sec-2-1" class="nav-sub" data-section="sec-2-1">2.1 Wawancara AHP</a>
-          <a href="#sec-2-2" class="nav-sub" data-section="sec-2-2">2.2 Matriks &amp; Uji Konsistensi</a>
-          <a href="#sec-2-3" class="nav-sub" data-section="sec-2-3">2.3–2.5 Tahapan SAW (X, R, W×R)</a>
-        </div>
-        <div class="nav-group">
-          <a href="#bab-3" class="nav-link" data-section="bab-3"><span class="ico-layout"></span> 3. Aplikasi Web SPK</a>
-          <a href="#sec-3-1" class="nav-sub" data-section="sec-3-1">3.1 Arsitektur &amp; Fitur</a>
-          <a href="#sec-3-2" class="nav-sub" data-section="sec-3-2">3.2 Dokumentasi Antarmuka</a>
-        </div>
-        <div class="nav-group">
-          <a href="#bab-4" class="nav-link" data-section="bab-4"><span class="ico-chart"></span> 4. Evaluasi Keputusan</a>
-          <a href="#sec-4-1" class="nav-sub" data-section="sec-4-1">4.1 Pemeringkatan (E.1)</a>
-          <a href="#sec-4-2" class="nav-sub" data-section="sec-4-2">4.2 Kontribusi &amp; Kategori (E.2)</a>
-          <a href="#sec-4-3" class="nav-sub" data-section="sec-4-3">4.3 Sensitivitas &amp; Simulator (E.3)</a>
-          <a href="#sec-4-4" class="nav-sub" data-section="sec-4-4">4.4 Kesesuaian &amp; Batasan (E.4)</a>
-        </div>
-        <div class="nav-group">
-          <a href="#bab-5" class="nav-link" data-section="bab-5"><span class="ico-check"></span> 5. Kesimpulan &amp; Saran</a>
-        </div>
-        <div class="nav-group">
-          <a href="#pustaka" class="nav-link" data-section="pustaka"><span class="ico-file"></span> Daftar Pustaka</a>
-        </div>
-      </nav>
-
-      <div class="sidebar-footer">
-        <button type="button" class="btn btn-primary btn-sm" id="btn-print"></button>
-        <button type="button" class="btn btn-sm" id="btn-export-all"></button>
-      </div>
-    </aside>
-
-    <!-- Main Report Document -->
-    <main class="main-content">
-      <div class="report-container">
-
-        <!-- ==================== HALAMAN SAMPUL ==================== -->
-        <section id="sampul">
-          <div class="cover-sheet">
-            <div class="cover-eyebrow">Laporan Akhir · Mata Kuliah Sistem Pendukung Keputusan</div>
-            <h1 class="cover-title">Sistem Pendukung Keputusan Pemilihan Bank Terbaik bagi Mahasiswa</h1>
-            <p class="cover-subtitle">Menggunakan Metode Analytical Hierarchy Process (AHP) dan Simple Additive Weighting (SAW)</p>
-            <div class="cover-crest" id="cover-crest"></div>
-            <p class="cover-lecturer">Dosen Pengampu: <strong>Reisa Permatasari, S.T, M.Kom</strong></p>
-
-            <div class="authors-label">Disusun Oleh</div>
-            <div class="authors-grid">
-              <div class="author-card">
-                <div class="name">Ishna Shetia Shahadatina</div>
-                <div class="npm">23082010204</div>
-              </div>
-              <div class="author-card">
-                <div class="name">Amelia Delfina Putri</div>
-                <div class="npm">23082010215</div>
-              </div>
-              <div class="author-card">
-                <div class="name">Adeline Angelique</div>
-                <div class="npm">23082010229</div>
-              </div>
-            </div>
-
-            <div class="cover-institution">
-              Program Studi Sistem Informasi<br />
-              Fakultas Ilmu Komputer<br />
-              Universitas Pembangunan Nasional “Veteran” Jawa Timur<br />
-              <span class="year">2026</span>
-            </div>
-          </div>
-
-          <!-- Executive KPI Strip -->
-          <div class="kpi-grid" id="kpi-grid"></div>
-
-          <!-- Quick TOC -->
-          <div class="toc-grid no-print">
-            <a href="#bab-1" class="toc-item"><span><span class="idx">01</span>Studi Kasus &amp; 30 RIPLAY</span><span class="ico-arrow"></span></a>
-            <a href="#bab-2" class="toc-item"><span><span class="idx">02</span>Perhitungan AHP &amp; SAW</span><span class="ico-arrow"></span></a>
-            <a href="#bab-3" class="toc-item"><span><span class="idx">03</span>Aplikasi Web SPK</span><span class="ico-arrow"></span></a>
-            <a href="#bab-4" class="toc-item"><span><span class="idx">04</span>Evaluasi &amp; Sensitivitas</span><span class="ico-arrow"></span></a>
-            <a href="#bab-5" class="toc-item"><span><span class="idx">05</span>Kesimpulan &amp; Saran</span><span class="ico-arrow"></span></a>
-            <a href="#pustaka" class="toc-item"><span><span class="idx">06</span>Daftar Pustaka</span><span class="ico-arrow"></span></a>
-          </div>
-        </section>
-
-        <!-- ==================== BAB 1 ==================== -->
-        <section id="bab-1" class="chapter">
-          <div class="chapter-header">
-            <div>
-              <span class="chapter-num">Bab 1</span>
-              <h2 class="chapter-title">Deskripsi dan Penjelasan Lengkap Studi Kasus</h2>
-            </div>
-            <span class="badge badge-slate">Periode Data: Desember 2026</span>
-          </div>
-
-          <!-- 1.1 -->
-          <div id="sec-1-1" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">1.1</span> Profil Singkat, Permasalahan, dan Tujuan</h3>
-            <div class="card prose">
-              <p>Mahasiswa perguruan tinggi merupakan kelompok nasabah usia produktif dengan karakteristik finansial yang unik. Sebagian besar mahasiswa bergantung pada kiriman bulanan orang tua, beasiswa, atau penghasilan paruh waktu dengan nominal saldo rata-rata yang moderat, namun memiliki frekuensi transaksi non-tunai yang tinggi untuk pembayaran Uang Kuliah Tunggal (UKT), biaya kos, pembelian buku, transaksi harian berbasis <em>Quick Response Code Indonesian Standard</em> (QRIS), hingga transfer antarbank dan pengisian ulang dompet digital (<em>e-wallet</em>).</p>
-              <p>Di pasar perbankan Indonesia saat ini, mahasiswa dihadapkan pada puluhan pilihan produk tabungan yang tersebar ke dalam tiga kategori besar, yaitu bank konvensional, bank syariah, dan bank digital. Keberagaman produk tersebut menimbulkan permasalahan pengambilan keputusan yang bersifat multi-kriteria (<em>Multi-Attribute Decision Making</em> / MADM) karena tidak ada satu pun produk yang unggul mutlak di seluruh aspek:</p>
-
-              <div class="grid-3 mt-md mb-md" id="pillar-grid"></div>
-
-              <p>Pemilihan rekening tabungan yang dilakukan secara subjektif tanpa perhitungan terstruktur berisiko menimbulkan beban biaya tersembunyi (<em>hidden cost</em>) seperti potongan administrasi bulanan dan akumulasi biaya transfer antarbank yang menggerus uang saku mahasiswa. Oleh karena itu, penelitian ini merancang dan mengimplementasikan Sistem Pendukung Keputusan (SPK) yang mengintegrasikan metode <em>Analytical Hierarchy Process</em> (AHP) untuk menentukan bobot prioritas kriteria berdasarkan preferensi nyata mahasiswa dan <em>Simple Additive Weighting</em> (SAW) untuk melakukan pemeringkatan objektif terhadap 30 alternatif produk tabungan berdasarkan data resmi Ringkasan Informasi Produk dan Layanan (RIPLAY).</p>
-
-              <div class="grid-2 mt-md">
-                <div class="card" style="background:var(--surface-alt);padding:1.05rem 1.2rem;">
-                  <h4 style="font-size:0.88rem;color:var(--navy-900);margin-bottom:0.55rem;">Rumusan Masalah</h4>
-                  <ol style="font-size:0.82rem;margin:0;padding-left:1.2rem;">
-                    <li>Bagaimana menentukan bobot prioritas kriteria pemilihan produk tabungan mahasiswa secara konsisten menggunakan metode AHP dengan syarat CR &le; 0,10?</li>
-                    <li>Bagaimana memeringkat 30 alternatif produk tabungan bank konvensional, syariah, dan digital menggunakan metode SAW berdasarkan dokumen resmi RIPLAY?</li>
-                    <li>Bagaimana stabilitas rekomendasi keputusan ketika bobot kriteria diuji melalui analisis sensitivitas?</li>
-                  </ol>
-                </div>
-                <div class="card" style="background:var(--surface-alt);padding:1.05rem 1.2rem;">
-                  <h4 style="font-size:0.88rem;color:var(--navy-900);margin-bottom:0.55rem;">Tujuan Penelitian</h4>
-                  <p style="font-size:0.82rem;margin:0;">Menghasilkan model matematis dan aplikasi web SPK yang transparan, otomatis, dan dapat diverifikasi secara langkah demi langkah, sehingga mampu merekomendasikan produk tabungan paling optimal bagi mahasiswa sekaligus memenuhi seluruh rubrik evaluasi UAS Sistem Pendukung Keputusan.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 1.2 -->
-          <div id="sec-1-2" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">1.2</span> Data Kriteria, Jenis Atribut, dan Skala Penilaian</h3>
-            <p class="text-muted" style="font-size:0.88rem;">Studi kasus ini menetapkan <strong>6 kriteria evaluasi (C1–C6)</strong> yang seluruhnya memiliki dasar data terukur pada dokumen RIPLAY masing-masing bank (sheet <span class="mono">1_Panduan_Kriteria</span>).</p>
-
-            <div class="table-wrap mb-md">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Kode</th>
-                    <th>Nama Kriteria</th>
-                    <th>Atribut</th>
-                    <th>Satuan RIPLAY</th>
-                    <th>Definisi Operasional &amp; Rasionalitas</th>
-                    <th class="text-right">Bobot AHP</th>
-                    <th class="text-right">Persentase</th>
-                  </tr>
-                </thead>
-                <tbody id="tbl-criteria"></tbody>
-                <tfoot id="tbl-criteria-foot"></tfoot>
-              </table>
-            </div>
-
-            <div class="callout mb-md">
-              <span class="ico-alert-info"></span>
-              <div><strong>Alasan Konversi ke Skala Ordinal 1–5:</strong> Karena banyak bank digital dan syariah menerapkan tarif <strong>Rp0</strong> untuk biaya administrasi (C1), setoran awal (C2), dan saldo minimum (C3), normalisasi langsung pada data mentah Rupiah akan menyebabkan galat pembagian nol (<span class="mono">0 / 0</span> atau <span class="mono">min / 0</span>). Oleh karena itu, seluruh data mentah RIPLAY dikonversi secara deterministik ke skala ordinal 1–5 sebelum masuk ke Matriks Keputusan (X) SAW.</div>
-            </div>
-
-            <div class="table-wrap mb-md">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Kode</th>
-                    <th>Kriteria (Atribut)</th>
-                    <th>Skala 1</th>
-                    <th>Skala 2</th>
-                    <th>Skala 3</th>
-                    <th>Skala 4</th>
-                    <th>Skala 5</th>
-                  </tr>
-                </thead>
-                <tbody id="tbl-scales"></tbody>
-              </table>
-            </div>
-
-            <div class="grid-2">
-              <div class="card" style="padding:1.05rem 1.2rem;">
-                <h4 class="card-title mb-sm">Referensi Skala Saaty (1–9) AHP</h4>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Nilai</th>
-                        <th>Tingkat Kepentingan</th>
-                        <th>Keterangan</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbl-saaty"></tbody>
-                  </table>
-                </div>
-              </div>
-              <div class="card" style="padding:1.05rem 1.2rem;">
-                <h4 class="card-title mb-sm">Tabel Random Index (RI) Saaty</h4>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th class="text-center">Jumlah Kriteria (n)</th>
-                        <th class="text-right">Random Index (RI)</th>
-                        <th>Keterangan</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbl-ri"></tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 1.3 -->
-          <div id="sec-1-3" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">1.3</span> Data Alternatif Produk Tabungan (Sumber RIPLAY Resmi) <span class="badge badge-navy" id="riplay-count-badge">30 / 30</span></h3>
-            <p class="text-muted" id="riplay-intro" style="font-size:0.88rem;"></p>
-
-            <div class="table-toolbar">
-              <div class="search-box">
-                <span class="ico-search"></span>
-                <input type="text" id="riplay-search" placeholder="Cari kode, nama bank, produk, atau sumber..." aria-label="Cari produk bank" />
-              </div>
-              <div class="filter-pills" id="riplay-filters"></div>
-              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" id="btn-add-bank"></button>
-                <button type="button" class="btn btn-sm" id="btn-csv-riplay"></button>
-              </div>
-            </div>
-
-            <div class="table-wrap tall">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Kode</th>
-                    <th>Jenis</th>
-                    <th>Bank &amp; Produk Tabungan</th>
-                    <th class="text-right">C1 Admin</th>
-                    <th class="text-right">C2 Setoran</th>
-                    <th class="text-right">C3 Saldo Min</th>
-                    <th class="text-right">C4 Bunga</th>
-                    <th class="text-center">C5</th>
-                    <th class="text-center">C6</th>
-                    <th>Sumber RIPLAY Resmi</th>
-                    <th class="text-center no-print">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="tbl-riplay"></tbody>
-              </table>
-            </div>
-            <p class="text-subtle mt-sm" style="font-size:0.75rem;">Tip: Klik baris mana pun untuk melihat detail lengkap RIPLAY, konversi skala, skor normalisasi, dan komposisi kontribusi kriteria.</p>
-          </div>
-        </section>
-
-        <!-- ==================== BAB 2 ==================== -->
-        <section id="bab-2" class="chapter">
-          <div class="chapter-header">
-            <div>
-              <span class="chapter-num">Bab 2</span>
-              <h2 class="chapter-title">Hasil Perhitungan AHP dan SAW (MS Excel &amp; Otomatis)</h2>
-            </div>
-            <span class="badge badge-blue" id="bab2-mode-badge">Mode: Excel (5 Responden)</span>
-          </div>
-
-          <div class="callout callout-amber mb-md" id="ahp-mode-callout"></div>
-
-          <!-- 2.1 -->
-          <div id="sec-2-1" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">2.1</span> Hasil Wawancara Perbandingan Berpasangan (AHP)</h3>
-            <p class="text-muted" style="font-size:0.86rem;">Penilaian preferensi kriteria dilakukan terhadap 15 pasangan kombinasi dari 6 kriteria (<span class="mono">n(n&minus;1)/2 = 15</span> pasangan) pada sheet <span class="mono">2_Wawancara_AHP</span>. Anda dapat mengubah nilai responden pada sel kuning muda; <strong>Geometric Mean</strong>, bobot prioritas, CR, dan seluruh peringkat SAW akan otomatis diperbarui secara <em>real-time</em>.</p>
-
-            <div class="table-wrap mb-md">
-              <table>
-                <thead>
-                  <tr>
-                    <th class="text-center">No</th>
-                    <th>Kriteria A</th>
-                    <th class="text-center">vs</th>
-                    <th>Kriteria B</th>
-                    <th class="text-center">Resp. 1</th>
-                    <th class="text-center">Resp. 2</th>
-                    <th class="text-center">Resp. 3</th>
-                    <th class="text-center">Resp. 4</th>
-                    <th class="text-center">Resp. 5</th>
-                    <th class="text-right">GeoMean</th>
-                    <th>Interpretasi Singkat</th>
-                  </tr>
-                </thead>
-                <tbody id="tbl-ahp-pairs"></tbody>
-              </table>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h4 class="card-title">Log Identitas Narasumber Wawancara &amp; Dokumentasi Foto</h4>
-                  <p class="card-desc">Sesuai sheet <span class="mono">2_Wawancara_AHP</span> (Syarat Wajib Poin F.7 UAS). Ganti entri dummy dengan data responden mahasiswa asli sebelum finalisasi.</p>
-                </div>
-                <span class="badge badge-amber">Editable</span>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Nama Mahasiswa / Narasumber</th>
-                      <th>Program Studi / Angkatan</th>
-                      <th>Tanggal</th>
-                      <th>Bank Saat Ini</th>
-                      <th>Status Foto &amp; Lampiran</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbl-respondents"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2.2 -->
-          <div id="sec-2-2" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">2.2</span> Matriks Perbandingan Berpasangan, Bobot Prioritas, dan Uji Konsistensi</h3>
-
-            <div class="card mb-md">
-              <div class="card-header">
-                <div>
-                  <h4 class="card-title">1. Matriks Perbandingan Berpasangan (Pairwise Comparison A)</h4>
-                  <p class="card-desc">Segitiga atas diisi nilai agregasi Geometric Mean; segitiga bawah merupakan kebalikannya (<span class="mono">a_ji = 1 / a_ij</span>).</p>
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Kode</th>
-                      <th>Kriteria</th>
-                      <th class="text-right">C1</th>
-                      <th class="text-right">C2</th>
-                      <th class="text-right">C3</th>
-                      <th class="text-right">C4</th>
-                      <th class="text-right">C5</th>
-                      <th class="text-right">C6</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbl-ahp-matrix"></tbody>
-                  <tfoot id="tbl-ahp-matrix-foot"></tfoot>
-                </table>
-              </div>
-            </div>
-
-            <div class="card mb-md">
-              <div class="card-header">
-                <div>
-                  <h4 class="card-title">2. Matriks Normalisasi AHP &amp; Vektor Bobot Prioritas (W)</h4>
-                  <p class="card-desc">Setiap sel dibagi jumlah kolomnya masing-masing; rata-rata tiap baris menghasilkan bobot prioritas <span class="mono">W</span>.</p>
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Kode</th>
-                      <th class="text-right">C1</th>
-                      <th class="text-right">C2</th>
-                      <th class="text-right">C3</th>
-                      <th class="text-right">C4</th>
-                      <th class="text-right">C5</th>
-                      <th class="text-right">C6</th>
-                      <th class="text-right">Jumlah Baris</th>
-                      <th class="text-right">Bobot (W)</th>
-                      <th class="text-center">Rank</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbl-ahp-norm"></tbody>
-                  <tfoot id="tbl-ahp-norm-foot"></tfoot>
-                </table>
-              </div>
-            </div>
-
-            <div class="card mb-md">
-              <div class="card-header">
-                <div>
-                  <h4 class="card-title" id="chart-ahp-title">Distribusi Bobot Prioritas 6 Kriteria (AHP)</h4>
-                  <p class="card-desc">Arahkan kursor pada batang untuk melihat nilai bobot desimal dan peringkat kriteria.</p>
-                </div>
-              </div>
-              <div class="chart-box" id="chart-ahp-weights"></div>
-            </div>
-
-            <div class="grid-2">
-              <div class="card">
-                <h4 class="card-title mb-sm">3a. Vektor Perkalian A &times; W dan Rasio Eigen (&lambda;i)</h4>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Kode</th>
-                        <th>Kriteria</th>
-                        <th class="text-right">Bobot (W)</th>
-                        <th class="text-right">A &times; W</th>
-                        <th class="text-right">&lambda;i = (A&times;W)/W</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbl-ahp-eigen"></tbody>
-                  </table>
-                </div>
-              </div>
-              <div class="card">
-                <h4 class="card-title mb-sm">3b. Parameter Pengujian Konsistensi AHP</h4>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Parameter</th>
-                        <th>Rumus</th>
-                        <th class="text-right">Nilai</th>
-                        <th>Interpretasi</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbl-ahp-cr"></tbody>
-                  </table>
-                </div>
-                <div class="mt-sm" id="cr-status-callout"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2.3 - 2.5 SAW -->
-          <div id="sec-2-3" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">2.3–2.5</span> Tahapan Perhitungan SAW dan Peringkat 30 Alternatif</h3>
-            <p class="text-muted" style="font-size:0.86rem;">Seluruh tahapan SAW pada sheet <span class="mono">5_Perhitungan_SAW</span> ditampilkan secara transparan: <strong>Tahap 1</strong> (Matriks Keputusan X), <strong>Tahap 2</strong> (Matriks Normalisasi R), dan <strong>Tahap 3</strong> (Matriks Terbobot W&times;R, Nilai Preferensi Vi, serta Peringkat Akhir).</p>
-
-            <div class="table-toolbar">
-              <div class="tabs" role="tablist" aria-label="Tahapan SAW">
-                <button type="button" class="tab-btn active" data-saw-tab="stage3" role="tab">Tahap 3: W&times;R &amp; Peringkat</button>
-                <button type="button" class="tab-btn" data-saw-tab="stage1" role="tab">Tahap 1: Matriks X (1–5)</button>
-                <button type="button" class="tab-btn" data-saw-tab="stage2" role="tab">Tahap 2: Matriks R</button>
-              </div>
-              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
-                <button type="button" class="btn btn-sm" id="btn-saw-sort">Urut: Peringkat (#1–#30)</button>
-                <button type="button" class="btn btn-sm" id="btn-csv-saw"></button>
-              </div>
-            </div>
-
-            <!-- Stage 3 (Default visible for immediate decision insight) -->
-            <div class="tab-panel active" id="panel-stage3">
-              <div class="print-only-heading">2.5 Tahap 3 SAW — Matriks Terbobot (W &times; R), Nilai Preferensi (Vi), dan Peringkat Akhir</div>
-              <div class="formula-box mb-sm" id="saw-weights-strip"></div>
-              <div class="table-wrap tall">
-                <table>
-                  <thead>
-                    <tr>
-                      <th class="text-center">Rank</th>
-                      <th>Kode</th>
-                      <th>Jenis</th>
-                      <th>Nama Produk Tabungan</th>
-                      <th class="text-right">W1&times;R1</th>
-                      <th class="text-right">W2&times;R2</th>
-                      <th class="text-right">W3&times;R3</th>
-                      <th class="text-right">W4&times;R4</th>
-                      <th class="text-right">W5&times;R5</th>
-                      <th class="text-right">W6&times;R6</th>
-                      <th class="text-right">Nilai Vi</th>
-                      <th>Kategori</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbl-saw-w"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Stage 1 -->
-            <div class="tab-panel" id="panel-stage1">
-              <div class="print-only-heading">2.3 Tahap 1 SAW — Matriks Keputusan (X) Skala 1–5</div>
-              <div class="table-wrap tall">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Kode</th>
-                      <th>Jenis</th>
-                      <th>Nama Produk Tabungan</th>
-                      <th class="text-center">X1 (Cost)</th>
-                      <th class="text-center">X2 (Cost)</th>
-                      <th class="text-center">X3 (Cost)</th>
-                      <th class="text-center">X4 (Ben.)</th>
-                      <th class="text-center">X5 (Cost)</th>
-                      <th class="text-center">X6 (Ben.)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbl-saw-x"></tbody>
-                  <tfoot id="tbl-saw-x-foot"></tfoot>
-                </table>
-              </div>
-            </div>
-
-            <!-- Stage 2 -->
-            <div class="tab-panel" id="panel-stage2">
-              <div class="print-only-heading">2.4 Tahap 2 SAW — Matriks Normalisasi (R)</div>
-              <div class="callout mb-sm">
-                <span class="ico-check-sm"></span>
-                <div style="font-size:0.8rem;">
-                  <strong>Verifikasi Perhitungan Manual Normalisasi (<span class="mono">Cost: Min/Xij</span>, <span class="mono">Benefit: Xij/Max</span>):</strong><br />
-                  &bull; <strong>A9 (PermataME):</strong> X = [1, 1, 1, 1, 1, 5] &rarr; R = [1/1, 1/1, 1/1, 1/5, 1/1, 5/5] = <strong>[1,000; 1,000; 1,000; 0,200; 1,000; 1,000]</strong>.<br />
-                  &bull; <strong>A5 (BNI Taplus):</strong> X = [4, 4, 5, 2, 4, 4] &rarr; R = [1/4, 1/4, 1/5, 2/5, 1/4, 4/5] = <strong>[0,250; 0,250; 0,200; 0,400; 0,250; 0,800]</strong>.
-                </div>
-              </div>
-              <div class="table-wrap tall">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Kode</th>
-                      <th>Nama Produk Tabungan</th>
-                      <th class="text-right">R1 (Cost)</th>
-                      <th class="text-right">R2 (Cost)</th>
-                      <th class="text-right">R3 (Cost)</th>
-                      <th class="text-right">R4 (Ben.)</th>
-                      <th class="text-right">R5 (Cost)</th>
-                      <th class="text-right">R6 (Ben.)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbl-saw-r"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Top 10 Chart -->
-            <div class="card mt-md">
-              <div class="card-header">
-                <div>
-                  <h4 class="card-title">Top 10 Peringkat Produk Tabungan Mahasiswa (Metode SAW)</h4>
-                  <p class="card-desc">Nilai preferensi akhir <span class="mono">Vi</span> tertinggi berdasarkan bobot prioritas AHP aktif.</p>
-                </div>
-                <div class="chart-legend mb-0">
-                  <span class="legend-item"><span class="legend-dot" style="background:#0F2442"></span>Peringkat #1</span>
-                  <span class="legend-item"><span class="legend-dot" style="background:#2563EB"></span>Digital</span>
-                  <span class="legend-item"><span class="legend-dot" style="background:#059669"></span>Syariah</span>
-                  <span class="legend-item"><span class="legend-dot" style="background:#64748B"></span>Konvensional</span>
-                </div>
-              </div>
-              <div class="chart-box" id="chart-top10"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== BAB 3 ==================== -->
-        <section id="bab-3" class="chapter">
-          <div class="chapter-header">
-            <div>
-              <span class="chapter-num">Bab 3</span>
-              <h2 class="chapter-title">Aplikasi Web Sistem Pendukung Keputusan yang Dibangun</h2>
-            </div>
-            <span class="badge badge-emerald">HTML5 · CSS3 · JS · SVG · Siap Vercel</span>
-          </div>
-
-          <div id="sec-3-1" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">3.1</span> Arsitektur dan Fungsionalitas Aplikasi Web SPK</h3>
-            <div class="card prose">
-              <p>Sesuai ketentuan Poin D Naskah UAS, laporan ini diintegrasikan langsung dengan aplikasi web interaktif SPK Pemilihan Bank Terbaik bagi Mahasiswa berbasis <strong>HTML5, CSS3, grafik SVG vektor interaktif, dan JavaScript murni</strong> tanpa ketergantungan server eksternal maupun proses <em>build</em>, sehingga dapat dijalankan langsung di peramban sekaligus siap dideploy secara statis di Vercel.</p>
-              <div class="grid-3 mt-md">
-                <div class="pillar-card dig">
-                  <h4>1. Perhitungan Otomatis</h4>
-                  <p>Setiap perubahan pada input wawancara AHP (1–5 responden) maupun penambahan/penyuntingan data alternatif RIPLAY secara otomatis menghitung ulang Geometric Mean, matriks normalisasi AHP, nilai CR, matriks X, matriks R, nilai Vi, dan peringkat seluruh bank secara <em>real-time</em>.</p>
-                </div>
-                <div class="pillar-card sya">
-                  <h4>2. Transparansi Tahapan</h4>
-                  <p>Seluruh tahapan antara — mulai dari matriks perbandingan berpasangan 6&times;6, tabel eigen A&times;W, hingga tiga tahap SAW (X, R, dan W&times;R) — ditampilkan penuh dan dapat diekspor ke format CSV untuk verifikasi silang terhadap MS Excel.</p>
-                </div>
-                <div class="pillar-card conv">
-                  <h4>3. Simulator Sensitivitas</h4>
-                  <p>Dilengkapi <em>slider</em> bobot uji dan 4 tombol <em>preset</em> skenario (Baseline, Skenario 1, Skenario 2, Skenario 3) yang menjaga total bobot tepat 1,0000 serta menampilkan delta pergeseran peringkat (&Delta; Rank) secara instan.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="sec-3-2" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">3.2</span> Dokumentasi Tampilan Antarmuka (Modul Interaktif)</h3>
-            <p class="text-muted" style="font-size:0.86rem;">Seluruh 5 modul yang tercantum pada naskah PDF tersedia aktif di dalam laporan web ini. Klik <strong>Buka Modul</strong> untuk melompat langsung ke bagian interaktifnya, atau gunakan <strong>Unggah Gambar</strong> jika ingin menyematkan tangkapan layar statis sebelum mencetak ke PDF.</p>
-            <div class="module-grid" id="module-grid"></div>
-          </div>
-        </section>
-
-        <!-- ==================== BAB 4 ==================== -->
-        <section id="bab-4" class="chapter">
-          <div class="chapter-header">
-            <div>
-              <span class="chapter-num">Bab 4</span>
-              <h2 class="chapter-title">Evaluasi Hasil Keputusan</h2>
-            </div>
-            <span class="badge badge-slate">Poin E.1 – E.4 UAS</span>
-          </div>
-
-          <!-- 4.1 -->
-          <div id="sec-4-1" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">4.1</span> Analisis Hasil Pemeringkatan (Poin E.1)</h3>
-            <p class="text-muted" style="font-size:0.86rem;">Perbandingan antara 5 alternatif teratas (<em>Top 5</em>) dan 5 alternatif terbawah (<em>Bottom 5</em>) memperlihatkan kesenjangan struktur biaya dan efisiensi transaksi yang sangat tegas di antara 30 produk tabungan:</p>
-
-            <div class="table-wrap mb-md">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Status</th>
-                    <th>Kode</th>
-                    <th>Jenis</th>
-                    <th>Nama Produk Tabungan</th>
-                    <th class="text-right">W1&times;R1</th>
-                    <th class="text-right">W3&times;R3</th>
-                    <th class="text-right">W5&times;R5</th>
-                    <th class="text-right">W6&times;R6</th>
-                    <th class="text-right">Nilai Vi</th>
-                  </tr>
-                </thead>
-                <tbody id="tbl-top-bottom"></tbody>
-              </table>
-            </div>
-
-            <div class="card prose" id="eval-e1-narrative"></div>
-          </div>
-
-          <!-- 4.2 -->
-          <div id="sec-4-2" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">4.2</span> Analisis Kontribusi Kriteria dan Perbandingan Jenis Bank (Poin E.2)</h3>
-            <div class="grid-2-1 mb-md">
-              <div class="card">
-                <h4 class="card-title mb-sm">Rata-rata Skor Terbobot (W &times; R) &amp; Porsi Kontribusi</h4>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Kode</th>
-                        <th>Kriteria</th>
-                        <th class="text-right">Bobot (W)</th>
-                        <th class="text-right">Rata-rata W&times;R</th>
-                        <th class="text-right">Porsi</th>
-                        <th>Peran dalam Pemeringkatan</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbl-contrib"></tbody>
-                    <tfoot id="tbl-contrib-foot"></tfoot>
-                  </table>
-                </div>
-              </div>
-              <div class="card">
-                <h4 class="card-title">Bobot AHP vs. Kontribusi (W &times; R)</h4>
-                <p class="card-desc mb-sm">Perbandingan bobot teoretis dan kontribusi aktual rata-rata.</p>
-                <div class="chart-legend">
-                  <span class="legend-item"><span class="legend-dot" style="background:#1B365D"></span>Bobot AHP (W)</span>
-                  <span class="legend-item"><span class="legend-dot" style="background:#2563EB"></span>Rata-rata (W&times;R)</span>
-                </div>
-                <div class="chart-box" id="chart-contrib"></div>
-              </div>
-            </div>
-
-            <div class="grid-2-1">
-              <div class="card">
-                <h4 class="card-title mb-sm">Perbandingan Performa Berdasarkan Kategori Bank</h4>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Kategori Bank</th>
-                        <th class="text-center">Jumlah</th>
-                        <th class="text-right">Rata-rata Vi</th>
-                        <th>Masuk Top 5</th>
-                        <th>Karakteristik Umum</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbl-by-type"></tbody>
-                  </table>
-                </div>
-              </div>
-              <div class="card">
-                <h4 class="card-title">Rata-rata Skor Preferensi (Vi) per Kategori</h4>
-                <p class="card-desc mb-sm">Selisih performa Digital, Syariah, dan Konvensional.</p>
-                <div class="chart-box" id="chart-by-type"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 4.3 -->
-          <div id="sec-4-3" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">4.3</span> Analisis Sensitivitas &amp; Simulator Interaktif (Poin E.3)</h3>
-            <p class="text-muted" style="font-size:0.86rem;">Pengujian sensitivitas mengevaluasi ketahanan (<em>robustness</em>) peringkat terhadap perubahan preferensi pengambil keputusan. Ketika bobot satu kriteria diubah, bobot lima kriteria lainnya disesuaikan secara proporsional agar total bobot tepat bernilai <strong>1,0000</strong>:</p>
-            <div class="formula-box mb-md">W'<sub>j</sub> = W<sub>j</sub> &times; (1 &minus; W'<sub>target</sub>) / (1 &minus; W<sub>target</sub>) &nbsp;&nbsp;sehingga&nbsp;&nbsp; &Sigma; W'<sub>j</sub> = 1,0000</div>
-
-            <!-- Interactive Simulator -->
-            <div class="sim-panel mb-md">
-              <div class="card-header mb-sm">
-                <div>
-                  <h4 class="card-title">Simulator Bobot Interaktif</h4>
-                  <p class="card-desc">Pilih salah satu preset skenario atau geser slider kriteria mana pun untuk melihat pergeseran peringkat secara instan.</p>
-                </div>
-                <span class="badge badge-navy mono" id="sim-total-badge">Total: 1,0000</span>
-              </div>
-
-              <div class="preset-row" id="sim-presets"></div>
-              <div class="slider-grid" id="sim-sliders"></div>
-
-              <div class="kpi-grid mt-md" id="sim-kpi-grid"></div>
-            </div>
-
-            <div class="grid-2 mb-md">
-              <div class="card">
-                <h4 class="card-title mb-sm">Perbandingan Bobot Baseline vs. 3 Skenario Uji</h4>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Kode</th>
-                        <th>Kriteria</th>
-                        <th class="text-right">Baseline</th>
-                        <th class="text-right">S1 (C1=0,25)</th>
-                        <th class="text-right">S2 (C4=0,35)</th>
-                        <th class="text-right">S3 (C6=0,35)</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbl-sens-weights"></tbody>
-                    <tfoot id="tbl-sens-weights-foot"></tfoot>
-                  </table>
-                </div>
-              </div>
-              <div class="card">
-                <h4 class="card-title">Ringkasan Pergeseran Peringkat (&Delta; Rank)</h4>
-                <p class="card-desc mb-sm" id="chart-delta-desc">Menampilkan produk dengan pergeseran terbesar pada skenario aktif.</p>
-                <div class="chart-box" id="chart-delta"></div>
-              </div>
-            </div>
-
-            <div class="card mb-md">
-              <div class="card-header">
-                <div>
-                  <h4 class="card-title">Rekapitulasi Pergeseran Peringkat 30 Alternatif</h4>
-                  <p class="card-desc">Tanda <span class="delta-up">+</span> berarti naik peringkat, tanda <span class="delta-down">&minus;</span> berarti turun peringkat dibandingkan Baseline.</p>
-                </div>
-                <button type="button" class="btn btn-sm" id="btn-csv-sens"></button>
-              </div>
-              <div class="table-wrap tall">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Kode</th>
-                      <th>Nama Produk Tabungan</th>
-                      <th class="text-right">Base Vi</th>
-                      <th class="text-center">Rank Base</th>
-                      <th class="text-center">S1 (C1=0,25)</th>
-                      <th class="text-center">S2 (C4=0,35)</th>
-                      <th class="text-center">S3 (C6=0,35)</th>
-                      <th class="text-center" id="th-sim-custom">Uji Aktif</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbl-sens-rows"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="card prose" id="eval-e3-narrative"></div>
-          </div>
-
-          <!-- 4.4 -->
-          <div id="sec-4-4" class="subsection">
-            <h3 class="sub-title"><span class="code-tag">4.4</span> Evaluasi Kesesuaian Keputusan &amp; Keterbatasan (Poin E.4)</h3>
-            <div class="grid-2" id="eval-e4-grid"></div>
-          </div>
-        </section>
-
-        <!-- ==================== BAB 5 ==================== -->
-        <section id="bab-5" class="chapter">
-          <div class="chapter-header">
-            <div>
-              <span class="chapter-num">Bab 5</span>
-              <h2 class="chapter-title">Kesimpulan dan Saran</h2>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card prose">
-              <h3 class="sub-title"><span class="code-tag">5.1</span> Kesimpulan</h3>
-              <ol id="list-kesimpulan"></ol>
-            </div>
-            <div class="card prose">
-              <h3 class="sub-title"><span class="code-tag">5.2</span> Saran</h3>
-              <ol>
-                <li><strong>Penyempurnaan Data Lapangan:</strong> Mengganti data simulasi sementara dengan hasil wawancara riil dari minimal 5 responden mahasiswa lintas program studi beserta lampiran foto dokumentasi sesuai ketentuan Poin F.7 UAS.</li>
-                <li><strong>Pengembangan Sistem Lanjutan:</strong> Pada pengembangan berikutnya, aplikasi web SPK dapat diperluas dengan fitur pembandingan metode pemeringkatan lain (seperti TOPSIS atau <em>Weighted Product</em>) serta pembaruan data RIPLAY berkala agar tetap relevan terhadap perubahan tarif perbankan di Indonesia.</li>
-                <li><strong>Penambahan Kriteria Khusus Mahasiswa:</strong> Penelitian selanjutnya dapat mempertimbangkan kriteria tambahan seperti ketersediaan promo <em>cashback</em> QRIS, integrasi pembayaran UKT langsung (<em>Virtual Account</em> kampus), dan kualitas layanan pelanggan (<em>customer service</em>).</li>
-              </ol>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== DAFTAR PUSTAKA ==================== -->
-        <section id="pustaka" class="chapter">
-          <div class="chapter-header">
-            <div>
-              <span class="chapter-num">Referensi</span>
-              <h2 class="chapter-title">Daftar Pustaka</h2>
-            </div>
-          </div>
-          <div class="card">
-            <ul class="ref-list" id="list-references"></ul>
-          </div>
-        </section>
-
-        <footer class="report-footer">
-          <span>&copy; 2026 Program Studi Sistem Informasi, Fakultas Ilmu Komputer — UPN “Veteran” Jawa Timur.</span>
-          <span>Ishna Shetia Shahadatina · Amelia Delfina Putri · Adeline Angelique</span>
-        </footer>
-
-      </div>
-    </main>
-  </div>
-
-  <!-- Modal: Bank Detail -->
-  <div class="modal-backdrop no-print" id="modal-detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
-    <div class="modal">
-      <div class="modal-header">
-        <div>
-          <h3 id="detail-title">Detail Produk Tabungan</h3>
-          <div id="detail-subtitle" class="text-subtle" style="font-size:0.78rem;margin-top:2px;"></div>
-        </div>
-        <button class="icon-btn" id="btn-close-detail" aria-label="Tutup"></button>
-      </div>
-      <div class="modal-body" id="detail-body"></div>
-      <div class="modal-footer">
-        <button type="button" class="btn" id="btn-detail-edit">Edit Data</button>
-        <button type="button" class="btn btn-primary" id="btn-detail-ok">Tutup</button>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" id="toggleDatasetBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 transition">
+          Beralih ke 1 Resp. (PDF)
+        </button>
+        <button type="button" id="goToAhpBannerBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition">
+          Input Wawancara AHP
+        </button>
       </div>
     </div>
-  </div>
 
-  <!-- Modal: Add / Edit Bank -->
-  <div class="modal-backdrop no-print" id="modal-bank" role="dialog" aria-modal="true" aria-labelledby="bank-modal-title">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="bank-modal-title">Tambah Alternatif Bank</h3>
-        <button class="icon-btn" id="btn-close-bank" aria-label="Tutup"></button>
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view-section space-y-6">
+      <div class="bg-gradient-to-r from-[#0f2942] to-[#1e40af] rounded-2xl p-6 text-white shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-white/15 px-2.5 py-1 rounded-full mb-3">
+              <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Sistem Informasi · FIK · UPN &ldquo;Veteran&rdquo; Jawa Timur · 2026
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold leading-snug">Sistem Pendukung Keputusan Pemilihan Bank Terbaik bagi Mahasiswa</h2>
+            <p class="text-sm text-blue-100 mt-1.5 max-w-3xl">Integrasi <strong>Analytical Hierarchy Process (AHP)</strong> untuk pembobotan 6 kriteria dan <strong>Simple Additive Weighting (SAW)</strong> untuk pemeringkatan 30 alternatif bank (Konvensional, Syariah, dan Digital) berdasarkan dokumen RIPLAY resmi.</p>
+            <p class="text-xs text-blue-200 mt-2">Dosen Pengampu: <strong>Reisa Permatasari, S.T, M.Kom</strong> &nbsp;&middot;&nbsp; Tim: Ishna Shetia S. (23082010204), Amelia Delfina P. (23082010215), Adeline Angelique (23082010229)</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" data-jump="saw" class="px-4 py-2.5 rounded-xl bg-white text-[#0f2942] font-semibold text-sm hover:bg-blue-50 transition shadow-sm">Lihat Peringkat SAW</button>
+            <button type="button" data-jump="evaluasi" class="px-4 py-2.5 rounded-xl bg-blue-500/30 border border-white/25 text-white font-semibold text-sm hover:bg-blue-500/40 transition">Uji Sensitivitas</button>
+            <button type="button" data-jump="laporan" class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white font-semibold text-sm hover:bg-white/20 transition">Baca Laporan</button>
+          </div>
+        </div>
       </div>
-      <form id="form-bank">
-        <div class="modal-body">
-          <input type="hidden" id="f-index" value="-1" />
-          <div class="form-grid">
-            <div class="form-field">
-              <label for="f-code">Kode Alternatif</label>
-              <input type="text" id="f-code" required placeholder="Misal: A31" />
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+            <span>TOTAL ALTERNATIF RIPLAY</span>
+            <i data-lucide="building-2" class="w-4 h-4 text-blue-600"></i>
+          </div>
+          <div id="kpiTotalAlt" class="text-2xl font-bold text-slate-900 tabular-nums">30 Bank</div>
+          <div id="kpiBreakdownAlt" class="text-xs text-slate-500 mt-1">15 Konvensional · 7 Syariah · 8 Digital</div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+            <span>KRITERIA &amp; RESPONDEN AHP</span>
+            <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
+          </div>
+          <div id="kpiCriteriaResp" class="text-2xl font-bold text-slate-900 tabular-nums">6 Kriteria · 5 Resp.</div>
+          <div id="kpiTopWeight" class="text-xs text-slate-500 mt-1">Dominan: C1 Biaya Admin (38,47%)</div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+            <span>CONSISTENCY RATIO (CR)</span>
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div id="kpiCRValue" class="text-2xl font-bold text-emerald-700 tabular-nums">0,0075</div>
+          <div id="kpiCRBadge" class="text-xs font-medium text-emerald-600 mt-1">KONSISTEN (VALID &le; 0,10)</div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+            <span>REKOMENDASI TERBAIK (#1)</span>
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <div id="kpiTop1Name" class="text-base font-bold text-slate-900 truncate">PermataME &amp; Jago Syariah</div>
+          <div id="kpiTop1Score" class="text-xs text-slate-500 mt-1 tabular-nums">Nilai Preferensi Vi = 0,9655</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Top 10 Peringkat Produk Tabungan Mahasiswa (SAW)</h3>
+              <p class="text-xs text-slate-500">Nilai preferensi akhir (Vi) berdasarkan bobot prioritas AHP aktif</p>
             </div>
-            <div class="form-field">
-              <label for="f-jenis">Jenis Bank</label>
-              <select id="f-jenis" required>
-                <option value="Konvensional">Konvensional</option>
-                <option value="Syariah">Syariah</option>
-                <option value="Digital">Digital</option>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">Skala 0 – 1</span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartTop10"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900">Rata-rata Vi per Jenis Bank</h3>
+            <p class="text-xs text-slate-500">Perbandingan performa Digital, Syariah, dan Konvensional</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartBankType"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Step Alur SPK -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Alur Transparansi Perhitungan SPK (Sesuai Ketentuan UAS)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+          <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-blue-700 mb-1">1. DATA RIPLAY</div>
+            <p class="text-xs text-slate-600">30 produk tabungan resmi dikonversi deterministik ke skala 1–5 agar normalisasi Cost aman dari pembagian nol.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-blue-700 mb-1">2. PEMBOBOTAN AHP</div>
+            <p class="text-xs text-slate-600">Agregasi Geometric Mean dari 1–5 responden mahasiswa, matriks normalisasi, bobot W, dan uji CR &le; 0,10 (RI = 1,24).</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-blue-700 mb-1">3. PEMERINGKATAN SAW</div>
+            <p class="text-xs text-slate-600">Menampilkan lengkap Matriks Keputusan (X), Normalisasi (R), Perkalian Terbobot (W&times;R), dan Nilai Preferensi (Vi).</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-blue-700 mb-1">4. EVALUASI &amp; SENSITIVITAS</div>
+            <p class="text-xs text-slate-600">Analisis Top/Bottom, kontribusi kriteria, simulasi geser bobot (total = 1), serta kesesuaian rekomendasi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DATA KRITERIA & 30 ALTERNATIF ==================== -->
+    <section id="view-data" class="view-section hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">1. Definisi 6 Kriteria &amp; Aturan Konversi Skala (1–5)</h2>
+            <p class="text-xs text-slate-500">Atribut Cost (semakin kecil semakin baik) dan Benefit (semakin besar semakin baik) beserta bobot AHP aktif</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-[#1e3a5f] text-white">
+                <th class="px-3 py-2.5 font-semibold">Kode</th>
+                <th class="px-3 py-2.5 font-semibold">Nama Kriteria</th>
+                <th class="px-3 py-2.5 font-semibold text-center">Atribut</th>
+                <th class="px-3 py-2.5 font-semibold text-right">Bobot AHP</th>
+                <th class="px-3 py-2.5 font-semibold">Konversi Skala 1–5 (Untuk SAW)</th>
+              </tr>
+            </thead>
+            <tbody id="criteriaTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">2. Data 30 Alternatif Produk Tabungan (Sumber RIPLAY Resmi)</h2>
+            <p class="text-xs text-slate-500">Diakses 9 Desember 2026. Klik Edit atau Tambah untuk menguji perhitungan otomatis SPK saat demo</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="searchAltInput" placeholder="Cari bank / produk / sumber..." class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-48 sm:w-56" />
+            <select id="filterTypeSelect" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">Semua Jenis</option>
+              <option value="Konvensional">Konvensional</option>
+              <option value="Syariah">Syariah</option>
+              <option value="Digital">Digital</option>
+            </select>
+            <button type="button" id="addAltBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition flex items-center gap-1">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+            </button>
+            <button type="button" id="resetAltBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200 transition">
+              Reset Default
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-[#1e3a5f] text-white">
+                <th class="px-3 py-2.5 font-semibold">Kode</th>
+                <th class="px-3 py-2.5 font-semibold">Jenis</th>
+                <th class="px-3 py-2.5 font-semibold">Bank, Produk &amp; Sumber RIPLAY</th>
+                <th class="px-3 py-2.5 font-semibold text-right">C1 Admin</th>
+                <th class="px-3 py-2.5 font-semibold text-right">C2 Setoran</th>
+                <th class="px-3 py-2.5 font-semibold text-right">C3 Saldo Min</th>
+                <th class="px-3 py-2.5 font-semibold text-right">C4 Bunga</th>
+                <th class="px-3 py-2.5 font-semibold text-center">C5 Tf</th>
+                <th class="px-3 py-2.5 font-semibold text-center">C6 Fitur</th>
+                <th class="px-3 py-2.5 font-semibold text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="altTableBody" class="divide-y divide-slate-200 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PERHITUNGAN AHP ==================== -->
+    <section id="view-ahp" class="view-section hidden space-y-6">
+      <!-- Input Wawancara 1-5 Responden -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">1. Input Wawancara Perbandingan Berpasangan (15 Pasangan · 1–5 Responden)</h2>
+            <p class="text-xs text-slate-500">Pilih nilai Skala Saaty (1–9 jika Kriteria A lebih penting; 1/2 s.d. 1/9 jika Kriteria B lebih penting). Kolom kosong diabaikan otomatis dalam Geometric Mean.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="loadExcelAhpBtn" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold hover:bg-blue-100 transition">
+              Data Excel (5 Resp.)
+            </button>
+            <button type="button" id="resetAhpBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">
+              Draf PDF (Resp. 1)
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead>
+              <tr class="bg-[#1e3a5f] text-white">
+                <th class="px-2.5 py-2.5 text-center">No</th>
+                <th class="px-2.5 py-2.5">Kriteria A (Kiri)</th>
+                <th class="px-2.5 py-2.5">Kriteria B (Kanan)</th>
+                <th class="px-2 py-2.5 text-center">Resp. 1</th>
+                <th class="px-2 py-2.5 text-center">Resp. 2</th>
+                <th class="px-2 py-2.5 text-center">Resp. 3</th>
+                <th class="px-2 py-2.5 text-center">Resp. 4</th>
+                <th class="px-2 py-2.5 text-center">Resp. 5</th>
+                <th class="px-2.5 py-2.5 text-right bg-blue-900">GeoMean</th>
+              </tr>
+            </thead>
+            <tbody id="ahpInputBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Log Identitas Narasumber -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Log Identitas Narasumber &amp; Dokumentasi Foto (Sheet 2_Wawancara_AHP)</h3>
+            <p class="text-xs text-slate-500">Syarat wajib Poin F.7 UAS — dapat disunting langsung dan tersimpan otomatis di browser</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="bg-[#1e3a5f] text-white">
+                <th class="px-2.5 py-2">ID</th>
+                <th class="px-2.5 py-2">Nama Narasumber</th>
+                <th class="px-2.5 py-2">Prodi / Angkatan</th>
+                <th class="px-2.5 py-2">Tanggal</th>
+                <th class="px-2.5 py-2">Bank Saat Ini</th>
+                <th class="px-2.5 py-2">Status Foto</th>
+              </tr>
+            </thead>
+            <tbody id="respLogBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Matriks Pairwise & Normalisasi -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-1">2. Matriks Perbandingan Berpasangan (6 &times; 6)</h3>
+          <p class="text-xs text-slate-500 mb-3">Terbentuk otomatis dari Geometric Mean dan nilai kebalikannya (1/a<sub>ij</sub>)</p>
+          <div class="table-wrap">
+            <table class="w-full text-right text-xs tabular-nums">
+              <thead>
+                <tr class="bg-[#1e3a5f] text-white">
+                  <th class="px-2.5 py-2 text-left">Kriteria</th>
+                  <th class="px-2.5 py-2">C1</th>
+                  <th class="px-2.5 py-2">C2</th>
+                  <th class="px-2.5 py-2">C3</th>
+                  <th class="px-2.5 py-2">C4</th>
+                  <th class="px-2.5 py-2">C5</th>
+                  <th class="px-2.5 py-2">C6</th>
+                </tr>
+              </thead>
+              <tbody id="ahpPairwiseBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-1">3. Matriks Normalisasi &amp; Bobot Prioritas (W)</h3>
+          <p class="text-xs text-slate-500 mb-3">Setiap elemen dibagi jumlah kolomnya, lalu dirata-ratakan per baris</p>
+          <div class="table-wrap">
+            <table class="w-full text-right text-xs tabular-nums">
+              <thead>
+                <tr class="bg-[#1e3a5f] text-white">
+                  <th class="px-2.5 py-2 text-left">Kriteria</th>
+                  <th class="px-2 py-2">C1</th>
+                  <th class="px-2 py-2">C2</th>
+                  <th class="px-2 py-2">C3</th>
+                  <th class="px-2 py-2">C4</th>
+                  <th class="px-2 py-2">C5</th>
+                  <th class="px-2 py-2">C6</th>
+                  <th class="px-2.5 py-2 bg-blue-900">Bobot (W)</th>
+                </tr>
+              </thead>
+              <tbody id="ahpNormBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Uji Konsistensi & Grafik Bobot -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">4. Pengujian Konsistensi (Syarat CR &le; 0,10)</h3>
+              <p class="text-xs text-slate-500">Menggunakan Random Index RI = 1,24 untuk n = 6 kriteria</p>
+            </div>
+            <span id="ahpCrStatusPill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">KONSISTEN (VALID)</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 mb-4 text-sm tabular-nums">
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">Lambda Max (&lambda;max)</div>
+              <div id="ahpLambdaMax" class="text-lg font-bold text-slate-900">6,0465</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">Consistency Index (CI)</div>
+              <div id="ahpCI" class="text-lg font-bold text-slate-900">0,0093</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">Random Index (RI, n=6)</div>
+              <div class="text-lg font-bold text-slate-900">1,2400</div>
+            </div>
+            <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200" id="ahpCRBox">
+              <div class="text-xs text-emerald-700 font-medium">Consistency Ratio (CR)</div>
+              <div id="ahpCR" class="text-lg font-bold text-emerald-800">0,0075</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="w-full text-right text-xs tabular-nums">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700">
+                  <th class="px-2.5 py-2 text-left">Kriteria</th>
+                  <th class="px-2.5 py-2">Bobot (W)</th>
+                  <th class="px-2.5 py-2">A &times; W</th>
+                  <th class="px-2.5 py-2">Eigen (&lambda;i)</th>
+                </tr>
+              </thead>
+              <tbody id="ahpEigenBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-1">Visualisasi Bobot Prioritas Kriteria (AHP)</h3>
+          <p class="text-xs text-slate-500 mb-4">Bobot ini langsung dikirim otomatis ke metode pemeringkatan SAW</p>
+          <div class="relative h-72">
+            <canvas id="chartAhpWeights"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PERHITUNGAN SAW ==================== -->
+    <section id="view-saw" class="view-section hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3 mb-4">
+          <div class="flex flex-wrap gap-4">
+            <button type="button" data-saw-stage="rank" class="subtab-btn active pb-2 text-sm text-slate-600 hover:text-blue-700">Tahap 3: Terbobot (W&times;R) &amp; Peringkat</button>
+            <button type="button" data-saw-stage="norm" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-blue-700">Tahap 2: Matriks Normalisasi (R)</button>
+            <button type="button" data-saw-stage="matrix" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-blue-700">Tahap 1: Matriks Keputusan (X)</button>
+          </div>
+          <button type="button" id="exportCsvBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition flex items-center gap-1.5 self-start sm:self-auto">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Peringkat CSV
+          </button>
+        </div>
+
+        <!-- Stage 3: Weighted & Ranking -->
+        <div id="saw-stage-rank" class="saw-stage">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-xs text-slate-600">Rumus: <strong>V<sub>i</sub> = &Sigma; (W<sub>j</sub> &times; r<sub>ij</sub>)</strong>. Diurutkan dari nilai preferensi tertinggi (#1) ke terendah.</p>
+            <select id="sawFilterType" class="px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white">
+              <option value="ALL">Semua Jenis Bank</option>
+              <option value="Konvensional">Konvensional</option>
+              <option value="Syariah">Syariah</option>
+              <option value="Digital">Digital</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="w-full text-right text-xs tabular-nums">
+              <thead>
+                <tr class="bg-[#1e3a5f] text-white">
+                  <th class="px-2.5 py-2.5 text-center">Rank</th>
+                  <th class="px-2.5 py-2.5 text-left">Kode</th>
+                  <th class="px-2.5 py-2.5 text-left">Jenis</th>
+                  <th class="px-2.5 py-2.5 text-left">Bank &amp; Produk</th>
+                  <th class="px-2 py-2.5">W1&times;R1</th>
+                  <th class="px-2 py-2.5">W2&times;R2</th>
+                  <th class="px-2 py-2.5">W3&times;R3</th>
+                  <th class="px-2 py-2.5">W4&times;R4</th>
+                  <th class="px-2 py-2.5">W5&times;R5</th>
+                  <th class="px-2 py-2.5">W6&times;R6</th>
+                  <th class="px-2.5 py-2.5 bg-blue-900">Nilai Vi</th>
+                </tr>
+              </thead>
+              <tbody id="sawRankBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Stage 2: Normalization R -->
+        <div id="saw-stage-norm" class="saw-stage hidden">
+          <p class="text-xs text-slate-600 mb-3">Rumus Normalisasi: <strong>Cost (C1, C2, C3, C5) = Min(X<sub>j</sub>) / X<sub>ij</sub></strong> &nbsp;|&nbsp; <strong>Benefit (C4, C6) = X<sub>ij</sub> / Max(X<sub>j</sub>)</strong>.</p>
+          <div class="table-wrap">
+            <table class="w-full text-right text-xs tabular-nums">
+              <thead>
+                <tr class="bg-[#1e3a5f] text-white">
+                  <th class="px-2.5 py-2.5 text-left">Kode</th>
+                  <th class="px-2.5 py-2.5 text-left">Bank &amp; Produk</th>
+                  <th class="px-2.5 py-2.5">R1 (Cost)</th>
+                  <th class="px-2.5 py-2.5">R2 (Cost)</th>
+                  <th class="px-2.5 py-2.5">R3 (Cost)</th>
+                  <th class="px-2.5 py-2.5">R4 (Benefit)</th>
+                  <th class="px-2.5 py-2.5">R5 (Cost)</th>
+                  <th class="px-2.5 py-2.5">R6 (Benefit)</th>
+                </tr>
+              </thead>
+              <tbody id="sawNormBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Stage 1: Decision Matrix X -->
+        <div id="saw-stage-matrix" class="saw-stage hidden">
+          <p class="text-xs text-slate-600 mb-3">Konversi otomatis data mentah RIPLAY ke skala penilaian 1–5 beserta nilai <strong>Min</strong> dan <strong>Max</strong> tiap kolom kriteria.</p>
+          <div class="table-wrap">
+            <table class="w-full text-center text-xs tabular-nums">
+              <thead>
+                <tr class="bg-[#1e3a5f] text-white">
+                  <th class="px-2.5 py-2.5 text-left">Kode</th>
+                  <th class="px-2.5 py-2.5 text-left">Bank &amp; Produk</th>
+                  <th class="px-2.5 py-2.5">X1 (Cost)</th>
+                  <th class="px-2.5 py-2.5">X2 (Cost)</th>
+                  <th class="px-2.5 py-2.5">X3 (Cost)</th>
+                  <th class="px-2.5 py-2.5">X4 (Benefit)</th>
+                  <th class="px-2.5 py-2.5">X5 (Cost)</th>
+                  <th class="px-2.5 py-2.5">X6 (Benefit)</th>
+                </tr>
+              </thead>
+              <tbody id="sawMatrixBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: EVALUASI & SENSITIVITAS (POIN E) ==================== -->
+    <section id="view-evaluasi" class="view-section hidden space-y-6">
+      <!-- E.3 Interactive Sensitivity Simulator -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">E.3 Simulasi Analisis Sensitivitas Bobot (Total Bobot = 1,0000)</h2>
+            <p class="text-xs text-slate-500">Geser bobot satu kriteria; lima kriteria lain menyesuaikan proporsional otomatis untuk menguji stabilitas peringkat.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-preset="baseline" class="sens-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Baseline AHP</button>
+            <button type="button" data-preset="s1" class="sens-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Sken. 1: C1 = 0,25</button>
+            <button type="button" data-preset="s2" class="sens-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Sken. 2: C4 = 0,35</button>
+            <button type="button" data-preset="s3" class="sens-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Sken. 3: C6 = 0,35</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+          <div class="lg:col-span-2 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="sensCriterionSelect" class="text-xs font-semibold text-slate-700">Kriteria yang Diuji:</label>
+              <select id="sensCriterionSelect" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white font-medium">
+                <option value="0">C1 — Biaya Admin Bulanan</option>
+                <option value="1">C2 — Setoran Awal Minimum</option>
+                <option value="2">C3 — Saldo Minimum Mengendap</option>
+                <option value="3">C4 — Suku Bunga / Bagi Hasil</option>
+                <option value="4">C5 — Biaya Transfer Antarbank</option>
+                <option value="5">C6 — Fitur &amp; Aksesibilitas</option>
               </select>
             </div>
-            <div class="form-field">
-              <label for="f-bank">Nama Bank</label>
-              <input type="text" id="f-bank" required placeholder="Misal: Bank XYZ" />
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600">Bobot Uji Baru:</span>
+                <span id="sensWeightDisplay" class="font-bold text-blue-700 text-sm tabular-nums">0,3847 (38,47%)</span>
+              </div>
+              <input type="range" id="sensWeightSlider" min="0.05" max="0.80" step="0.01" value="0.38" class="w-full accent-blue-600 cursor-pointer" />
             </div>
-            <div class="form-field">
-              <label for="f-produk">Nama Produk Tabungan</label>
-              <input type="text" id="f-produk" required placeholder="Misal: Tabungan Mahasiswa" />
+            <div id="sensWeightPills" class="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1 text-center text-[11px] tabular-nums"></div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-blue-800 uppercase tracking-wide">Hasil Uji Stabilitas</div>
+              <div id="sensChangedCount" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0 / 30 Berubah</div>
+              <div id="sensStabilityLabel" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Baseline (Acuan)</div>
             </div>
-            <div class="form-field">
-              <label for="f-c1">C1: Biaya Admin / Bulan (Rp)</label>
-              <input type="number" id="f-c1" min="0" step="500" required value="0" />
-            </div>
-            <div class="form-field">
-              <label for="f-c2">C2: Setoran Awal Minimum (Rp)</label>
-              <input type="number" id="f-c2" min="0" step="1000" required value="0" />
-            </div>
-            <div class="form-field">
-              <label for="f-c3">C3: Saldo Minimum Mengendap (Rp)</label>
-              <input type="number" id="f-c3" min="0" step="1000" required value="0" />
-            </div>
-            <div class="form-field">
-              <label for="f-c4">C4: Suku Bunga (% p.a.)</label>
-              <input type="number" id="f-c4" min="0" max="20" step="0.01" required value="0" />
-            </div>
-            <div class="form-field">
-              <label for="f-c5">C5: Biaya Transfer (Skala 1–4)</label>
-              <select id="f-c5" required>
-                <option value="1">1 — Gratis (&ge;10x/bln)</option>
-                <option value="2">2 — Gratis (1–9x/bln)</option>
-                <option value="3">3 — BI-FAST Rp2.500</option>
-                <option value="4">4 — &gt; Rp2.500</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="f-c6">C6: Fitur &amp; Akses (Skala 1–5)</label>
-              <select id="f-c6" required>
-                <option value="1">1 — Sangat Terbatas</option>
-                <option value="2">2 — Dasar (Transfer)</option>
-                <option value="3">3 — Cukup (QRIS + Tf)</option>
-                <option value="4">4 — Lengkap (QRIS + ATM)</option>
-                <option value="5">5 — Sangat Lengkap</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="f-tgl">Tanggal Akses RIPLAY</label>
-              <input type="date" id="f-tgl" value="2026-12-09" />
-            </div>
-            <div class="form-field full">
-              <label for="f-sumber">Tautan / Sumber RIPLAY Resmi</label>
-              <textarea id="f-sumber" rows="2" placeholder="RIPLAY Umum ... - domainbank.co.id"></textarea>
+            <div class="mt-3 pt-3 border-t border-blue-200 text-xs text-slate-700">
+              <div><strong>Top #1 Uji:</strong> <span id="sensNewTop1">—</span></div>
+              <div><strong>Total Bobot:</strong> <span id="sensSumWeight" class="font-semibold text-emerald-700 tabular-nums">1,0000</span></div>
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn" id="btn-cancel-bank">Batal</button>
-          <button type="submit" class="btn btn-primary">Simpan Alternatif</button>
+
+        <div class="table-wrap max-h-96 overflow-y-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-right text-xs tabular-nums">
+            <thead class="sticky top-0 z-10">
+              <tr class="bg-[#1e3a5f] text-white">
+                <th class="px-3 py-2.5 text-left">Kode</th>
+                <th class="px-3 py-2.5 text-left">Bank &amp; Produk</th>
+                <th class="px-3 py-2.5">Skor Baseline</th>
+                <th class="px-3 py-2.5 text-center">Rank Base</th>
+                <th class="px-3 py-2.5">Skor Uji</th>
+                <th class="px-3 py-2.5 text-center">Rank Uji</th>
+                <th class="px-3 py-2.5 text-center">&Delta; Peringkat</th>
+              </tr>
+            </thead>
+            <tbody id="sensTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- E.1 & E.2 Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-1">E.1 Analisis Peringkat Top 5 &amp; Bottom 5</h3>
+          <p class="text-xs text-slate-500 mb-3">Ringkasan 5 alternatif tertinggi dan 5 terbawah berdasarkan bobot AHP aktif</p>
+          <div class="table-wrap">
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead>
+                <tr class="bg-[#1e3a5f] text-white">
+                  <th class="px-2.5 py-2">Status</th>
+                  <th class="px-2.5 py-2">Bank &amp; Produk</th>
+                  <th class="px-2.5 py-2">Jenis</th>
+                  <th class="px-2.5 py-2 text-right">Nilai Vi</th>
+                </tr>
+              </thead>
+              <tbody id="evalTopBottomBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-1">E.2 Analisis Kontribusi Kriteria</h3>
+            <p class="text-xs text-slate-500 mb-3">Porsi rata-rata skor terbobot (W &times; R) terhadap nilai preferensi akhir</p>
+            <div class="table-wrap">
+              <table class="w-full text-right text-xs tabular-nums">
+                <thead>
+                  <tr class="bg-[#1e3a5f] text-white">
+                    <th class="px-2.5 py-2 text-left">Kriteria</th>
+                    <th class="px-2.5 py-2">Bobot AHP</th>
+                    <th class="px-2.5 py-2">Rata-rata W&times;R</th>
+                    <th class="px-2.5 py-2">Kontribusi</th>
+                  </tr>
+                </thead>
+                <tbody id="evalContribBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-2">Perbandingan Jenis Bank</h3>
+            <div class="table-wrap">
+              <table class="w-full text-xs tabular-nums">
+                <thead>
+                  <tr class="bg-[#1e3a5f] text-white">
+                    <th class="px-2.5 py-2 text-left">Kategori</th>
+                    <th class="px-2.5 py-2 text-center">Jumlah</th>
+                    <th class="px-2.5 py-2 text-right">Rata-rata Vi</th>
+                    <th class="px-2.5 py-2 text-left">Masuk Top 5</th>
+                  </tr>
+                </thead>
+                <tbody id="evalTypeBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E.4 Suitability Summary -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-2">E.4 Evaluasi Kesesuaian Keputusan</h3>
+        <div id="evalSuitabilityBox" class="text-sm text-slate-700 space-y-2 leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: LAPORAN LENGKAP (SESUAI PDF) ==================== -->
+    <section id="view-laporan" class="view-section hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Naskah Laporan Lengkap (Sinkron Otomatis)</h2>
+          <p class="text-xs text-slate-500">Seluruh angka pada Bab 1–5 otomatis mengikuti bobot AHP aktif (Excel 5 Resp. / Draf PDF 1 Resp.).</p>
+        </div>
+        <button type="button" id="printReportBtn" class="px-4 py-2 rounded-lg bg-[#0f2942] text-white text-xs font-semibold hover:bg-[#1e3a5f] transition flex items-center gap-1.5 self-start sm:self-auto">
+          <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Simpan PDF
+        </button>
+      </div>
+
+      <!-- Sampul -->
+      <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-[#0f2942] p-8 sm:p-10 shadow-sm text-center">
+        <p class="text-xs font-bold uppercase tracking-widest text-blue-700 mb-3">Mata Kuliah: Sistem Pendukung Keputusan</p>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 max-w-2xl mx-auto leading-snug">Sistem Pendukung Keputusan Pemilihan Bank Terbaik bagi Mahasiswa Menggunakan Metode Analytical Hierarchy Process (AHP) dan Simple Additive Weighting (SAW)</h2>
+        <div class="my-6 flex justify-center">
+          <svg width="86" height="86" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Lambang UPN Veteran Jawa Timur">
+            <path d="M60 6L110 42L91 102H29L10 42L60 6Z" fill="#F5C518" stroke="#0F2442" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M60 13L102 44L86 96H34L18 44L60 13Z" fill="#FDE047" stroke="#854D0E" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="60" cy="59" r="29" fill="#FFFFFF" stroke="#0F2442" stroke-width="2"/>
+            <circle cx="60" cy="39" r="6" fill="#047857"/>
+            <path d="M60 34.5L61.3 37.8L64.8 38L62.1 40.2L63 43.6L60 41.7L57 43.6L57.9 40.2L55.2 38L58.7 37.8L60 34.5Z" fill="#FEF08A"/>
+            <path d="M60 47C54 54 53 63 60 72C67 63 66 54 60 47Z" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2"/>
+            <path d="M56 71C46 66 43 56 49 49C50 56 54 62 58 68" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M64 71C74 66 77 56 71 49C70 56 66 62 62 68" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M39 74C46 70 74 70 81 74L77 81C71 78 49 78 43 81L39 74Z" fill="#0F2442"/>
+            <text x="60" y="77.2" text-anchor="middle" fill="#FEF08A" font-size="5.5" font-weight="700" font-family="sans-serif">WIDYA MWAT YASA</text>
+          </svg>
+        </div>
+        <p class="text-sm text-slate-600 mb-6">Dosen Pengampu: <strong class="text-slate-900">Reisa Permatasari, S.T, M.Kom</strong></p>
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Disusun Oleh</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-8">
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="font-bold text-sm text-slate-900">Ishna Shetia Shahadatina</div>
+            <div class="text-xs text-slate-500 font-mono">23082010204</div>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="font-bold text-sm text-slate-900">Amelia Delfina Putri</div>
+            <div class="text-xs text-slate-500 font-mono">23082010215</div>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="font-bold text-sm text-slate-900">Adeline Angelique</div>
+            <div class="text-xs text-slate-500 font-mono">23082010229</div>
+          </div>
+        </div>
+        <div class="border-t border-slate-200 pt-5 text-xs font-bold uppercase tracking-wider text-slate-700 leading-relaxed">
+          Program Studi Sistem Informasi<br />
+          Fakultas Ilmu Komputer<br />
+          Universitas Pembangunan Nasional &ldquo;Veteran&rdquo; Jawa Timur<br />
+          <span class="text-blue-700">2026</span>
+        </div>
+      </div>
+
+      <!-- Bab 1 -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-3 text-sm text-slate-700 leading-relaxed page-break">
+        <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">1. Deskripsi dan Penjelasan Lengkap Studi Kasus</h3>
+        <h4 class="font-bold text-slate-900">1.1 Profil Singkat dan Permasalahan</h4>
+        <p class="text-justify">Mahasiswa perguruan tinggi merupakan kelompok nasabah usia produktif dengan karakteristik finansial yang unik. Sebagian besar mahasiswa bergantung pada kiriman bulanan orang tua, beasiswa, atau penghasilan paruh waktu dengan nominal saldo rata-rata yang moderat, namun memiliki frekuensi transaksi non-tunai yang tinggi untuk pembayaran Uang Kuliah Tunggal (UKT), biaya kos, pembelian buku, transaksi harian berbasis <em>Quick Response Code Indonesian Standard</em> (QRIS), hingga transfer antarbank dan pengisian ulang dompet digital (<em>e-wallet</em>).</p>
+        <p class="text-justify">Keberagaman produk tabungan di Indonesia menimbulkan permasalahan pengambilan keputusan multi-kriteria (MADM) karena tidak ada satu pun produk yang unggul mutlak di seluruh aspek:</p>
+        <ul class="list-disc pl-5 space-y-1 text-justify">
+          <li><strong>Bank Konvensional (15 produk / 50,0%):</strong> keandalan infrastruktur fisik dan jaringan ATM luas di sekitar kampus, tetapi mayoritas produk regulernya mengenakan biaya admin bulanan Rp6.000–Rp14.000, setoran awal Rp50.000–Rp500.000, serta saldo minimum mengendap relatif besar.</li>
+          <li><strong>Bank Digital (8 produk / 26,7%):</strong> bebas biaya admin (Rp0), setoran awal Rp0, suku bunga kompetitif hingga 5%–6% p.a., dan kuota gratis transfer BI-FAST melimpah, tetapi sebagian produknya belum menyediakan kartu debit fisik atau terbatas pada setor tunai.</li>
+          <li><strong>Bank Syariah (7 produk / 23,3%):</strong> alternatif transaksi bebas riba dengan akad <em>Wadiah</em> maupun <em>Mudharabah</em> serta biaya admin ringan pada produk tertentu, namun variasi kelengkapan fitur digital dan kuota gratis transfernya berbeda antar lembaga.</li>
+        </ul>
+        <h4 class="font-bold text-slate-900 pt-2">Rumusan Masalah &amp; Tujuan</h4>
+        <ol class="list-decimal pl-5 space-y-1">
+          <li>Bagaimana menentukan bobot prioritas kriteria pemilihan produk tabungan mahasiswa secara konsisten menggunakan metode AHP dengan syarat CR &le; 0,10?</li>
+          <li>Bagaimana memeringkat 30 alternatif produk tabungan bank konvensional, syariah, dan digital menggunakan metode SAW berdasarkan dokumen resmi RIPLAY?</li>
+          <li>Bagaimana stabilitas rekomendasi keputusan ketika bobot kriteria diuji melalui analisis sensitivitas?</li>
+        </ol>
+        <p class="text-justify"><strong>Tujuan:</strong> Menghasilkan model matematis dan aplikasi web SPK yang transparan, otomatis, dan dapat diverifikasi secara langkah demi langkah sehingga mampu merekomendasikan produk tabungan paling optimal bagi mahasiswa.</p>
+      </div>
+
+      <!-- Bab 2 & 3 Dynamic Summary -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">2. Ringkasan Hasil Perhitungan AHP &amp; SAW</h3>
+        <div id="laporanBab2Box" class="space-y-2 text-justify"></div>
+        <div class="flex flex-wrap gap-2 pt-1 no-print">
+          <button type="button" data-jump="data" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">Lihat Tabel 30 RIPLAY &rarr;</button>
+          <button type="button" data-jump="ahp" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">Lihat Matriks AHP 6&times;6 &rarr;</button>
+          <button type="button" data-jump="saw" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">Lihat Tahap SAW (X, R, W&times;R) &rarr;</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">3. Arsitektur &amp; Modul Aplikasi Web SPK</h3>
+        <p class="text-justify">Sesuai ketentuan Poin D Naskah UAS, aplikasi web interaktif SPK Pemilihan Bank Terbaik untuk Mahasiswa dibangun berbasis <strong>HTML5, Tailwind CSS, Chart.js, Lucide Icons, dan JavaScript murni</strong> yang dapat dijalankan langsung di peramban serta dideploy secara statis di Vercel tanpa ketergantungan server eksternal.</p>
+        <div class="table-wrap">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="bg-[#1e3a5f] text-white">
+                <th class="px-3 py-2">Modul / Halaman</th>
+                <th class="px-3 py-2">Ringkasan Fitur</th>
+                <th class="px-3 py-2 text-center no-print">Akses</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr><td class="px-3 py-2 font-semibold">3.2.1 Menu Utama (Dashboard)</td><td class="px-3 py-2">Ringkasan 30 alternatif, 6 kriteria, status validitas CR, rekomendasi #1, serta grafik Top 10 &amp; jenis bank.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="dashboard" class="text-blue-600 font-semibold hover:underline">Buka</button></td></tr>
+              <tr><td class="px-3 py-2 font-semibold">3.2.2 Data Kriteria &amp; 30 RIPLAY</td><td class="px-3 py-2">Definisi 6 kriteria, skala 1–5, tabel 30 bank dengan filter jenis bank, pencarian, sumber RIPLAY, dan modal tambah/edit.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="data" class="text-blue-600 font-semibold hover:underline">Buka</button></td></tr>
+              <tr><td class="px-3 py-2 font-semibold">3.2.3 Menu Perhitungan AHP</td><td class="px-3 py-2">Input 15 pasangan Saaty untuk 1–5 responden, log narasumber, Geometric Mean, matriks pairwise/normalisasi, dan uji CR &le; 0,10.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="ahp" class="text-blue-600 font-semibold hover:underline">Buka</button></td></tr>
+              <tr><td class="px-3 py-2 font-semibold">3.2.4 Menu Perhitungan SAW</td><td class="px-3 py-2">Penelusuran transparan Tahap 1 (X), Tahap 2 (R), dan Tahap 3 (W&times;R) untuk 30 alternatif lengkap dengan tombol unduh CSV.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="saw" class="text-blue-600 font-semibold hover:underline">Buka</button></td></tr>
+              <tr><td class="px-3 py-2 font-semibold">3.2.5 Evaluasi &amp; Sensitivitas</td><td class="px-3 py-2">Dashboard evaluasi Poin E.1–E.4 beserta simulator slider bobot kriteria, preset S1–S3, dan tabel &Delta; Rank.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="evaluasi" class="text-blue-600 font-semibold hover:underline">Buka</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bab 4 & 5 & Daftar Pustaka -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">4. Ringkasan Evaluasi &amp; Analisis Sensitivitas</h3>
+        <div id="laporanBab4Box" class="space-y-2 text-justify"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-2 text-sm text-slate-700 leading-relaxed">
+          <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">5. Kesimpulan</h3>
+          <ol id="laporanKesimpulanList" class="list-decimal pl-5 space-y-2 text-justify"></ol>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-2 text-sm text-slate-700 leading-relaxed">
+          <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">6. Saran</h3>
+          <ol class="list-decimal pl-5 space-y-2 text-justify">
+            <li><strong>Penyempurnaan Data Lapangan:</strong> Mengganti data simulasi sementara dengan hasil wawancara riil dari minimal 5 responden mahasiswa lintas program studi beserta lampiran foto dokumentasi sesuai ketentuan Poin F.7 UAS.</li>
+            <li><strong>Pengembangan Sistem Lanjutan:</strong> Aplikasi web SPK dapat diperluas dengan fitur pembandingan metode pemeringkatan lain (seperti TOPSIS atau WP) serta pembaruan data RIPLAY berkala agar tetap relevan terhadap perubahan tarif perbankan di Indonesia.</li>
+            <li><strong>Penambahan Kriteria Khusus Mahasiswa:</strong> Penelitian selanjutnya dapat mempertimbangkan kriteria seperti promo <em>cashback</em> QRIS, integrasi pembayaran UKT (<em>Virtual Account</em> kampus), dan kualitas layanan pelanggan.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">Daftar Pustaka</h3>
+        <ul class="space-y-1.5 pl-5 -indent-5">
+          <li>Saaty, T. L. (1980). <em>The Analytic Hierarchy Process: Planning, Priority Setting, Resource Allocation</em>. New York: McGraw-Hill.</li>
+          <li>Saaty, T. L. (2008). Decision making with the analytic hierarchy process. <em>International Journal of Services Sciences</em>, 1(1), 83–98.</li>
+          <li>Fishburn, P. C. (1967). Additive Utilities with Incomplete Product Sets: Application to Priorities and Assignments. <em>Operations Research</em>, 15(3), 537–542.</li>
+          <li>MacCrimmon, K. R. (1968). <em>Decisionmaking among Multiple-Attribute Alternatives: A Survey and Consolidated Approach</em>. RAND Memorandum, RM-4823-ARPA.</li>
+          <li>Kusumadewi, S., Hartati, S., Harjoko, A., &amp; Wardoyo, R. (2006). <em>Fuzzy Multi-Attribute Decision Making (FUZZY MADM)</em>. Yogyakarta: Graha Ilmu.</li>
+          <li>Otoritas Jasa Keuangan (OJK). (2023). <em>Peraturan OJK Nomor 22 Tahun 2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan (RIPLAY)</em>. Jakarta: OJK.</li>
+          <li>Dokumen RIPLAY Resmi 30 Produk Tabungan Bank di Indonesia (bca.co.id, bri.co.id, bni.co.id, bankmandiri.co.id, cimbniaga.co.id, permatabank.com, seabank.co.id, aladinbank.id, hibank.co.id, bankbsi.co.id, bdi.co.id, ocbc.id, jago.com, bankneocommerce.co.id, btn.co.id, superbank.id, blubybcadigital.id, jenius.com, krom.id, bankjatim.co.id, maybank.co.id, linebank.co.id). Diakses 9 Desember 2026.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Final Project UAS Sistem Pendukung Keputusan · Metode AHP &amp; SAW · UPN &ldquo;Veteran&rdquo; Jawa Timur (2026)</span>
+      <span>Data Alternatif: Dokumen Resmi RIPLAY 30 Bank (Desember 2026)</span>
+    </div>
+  </footer>
+
+  <!-- In-Page Modal: Add/Edit Alternative -->
+  <div id="altModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="altModalTitle" class="text-base font-bold text-slate-900">Tambah / Edit Alternatif Bank</h3>
+        <button type="button" id="closeAltModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Tutup modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="altForm" class="space-y-3 text-sm">
+        <input type="hidden" id="editAltIndex" value="-1" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="fCode" class="block text-xs font-semibold text-slate-700 mb-1">Kode</label>
+            <input type="text" id="fCode" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" placeholder="A31" />
+          </div>
+          <div>
+            <label for="fType" class="block text-xs font-semibold text-slate-700 mb-1">Jenis Bank</label>
+            <select id="fType" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white">
+              <option value="Konvensional">Konvensional</option>
+              <option value="Syariah">Syariah</option>
+              <option value="Digital">Digital</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="fBank" class="block text-xs font-semibold text-slate-700 mb-1">Nama Bank</label>
+            <input type="text" id="fBank" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" placeholder="BCA Syariah" />
+          </div>
+          <div>
+            <label for="fProduct" class="block text-xs font-semibold text-slate-700 mb-1">Nama Produk</label>
+            <input type="text" id="fProduct" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" placeholder="Tahapan iB" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="fC1" class="block text-xs font-semibold text-slate-700 mb-1">C1 Admin (Rp)</label>
+            <input type="number" id="fC1" min="0" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label for="fC2" class="block text-xs font-semibold text-slate-700 mb-1">C2 Setoran (Rp)</label>
+            <input type="number" id="fC2" min="0" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label for="fC3" class="block text-xs font-semibold text-slate-700 mb-1">C3 Saldo Min (Rp)</label>
+            <input type="number" id="fC3" min="0" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="fC4" class="block text-xs font-semibold text-slate-700 mb-1">C4 Bunga (%)</label>
+            <input type="number" id="fC4" min="0" step="0.01" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label for="fC5" class="block text-xs font-semibold text-slate-700 mb-1">C5 Transfer (1–4)</label>
+            <input type="number" id="fC5" min="1" max="4" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label for="fC6" class="block text-xs font-semibold text-slate-700 mb-1">C6 Fitur (1–5)</label>
+            <input type="number" id="fC6" min="1" max="5" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div>
+          <label for="fSource" class="block text-xs font-semibold text-slate-700 mb-1">Sumber RIPLAY Resmi</label>
+          <input type="text" id="fSource" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs" placeholder="RIPLAY Umum ... - domainbank.co.id" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" id="cancelAltModalBtn" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 font-medium hover:bg-slate-200">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700">Simpan &amp; Hitung Ulang</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Hidden file input for optional Bab 3 screenshot upload -->
-  <input type="file" id="screenshot-upload" accept="image/*" style="display:none;" />
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-  <!-- Toast -->
-  <div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    // ==================== GROUNDED DATA (VERIFIED RIPLAY & EXCEL) ====================
+    const STORAGE_KEY = "spk_bank_mahasiswa_v2";
 
-  <script src="js/data.js"></script>
-  <script src="js/engine.js"></script>
-  <script src="js/icons.js"></script>
-  <script src="js/charts.js"></script>
-  <script src="js/app.js"></script>
+    const CRITERIA = [
+      { code: "C1", name: "Biaya Admin Bulanan", type: "Cost", unit: "Rp/bln", scaleDesc: "1: Rp0 | 2: 1–5rb | 3: 5–10rb | 4: 10–15rb | 5: >15rb" },
+      { code: "C2", name: "Setoran Awal Minimum", type: "Cost", unit: "Rp", scaleDesc: "1: Rp0 | 2: 1–50rb | 3: 50–100rb | 4: 100–250rb | 5: >250rb" },
+      { code: "C3", name: "Saldo Minimum Mengendap", type: "Cost", unit: "Rp", scaleDesc: "1: Rp0 | 2: 1–10rb | 3: 10–25rb | 4: 25–50rb | 5: >50rb" },
+      { code: "C4", name: "Suku Bunga / Bagi Hasil", type: "Benefit", unit: "% p.a.", scaleDesc: "1: 0% | 2: 0,01–0,5% | 3: 0,51–2% | 4: 2,01–4% | 5: >4%" },
+      { code: "C5", name: "Biaya Transfer Antarbank", type: "Cost", unit: "Skala 1–4", scaleDesc: "1: Gratis ≥10x | 2: Gratis 1–9x | 3: BI-FAST 2,5rb | 4: >2,5rb" },
+      { code: "C6", name: "Fitur & Aksesibilitas", type: "Benefit", unit: "Skala 1–5", scaleDesc: "1: Terbatas | 2: Dasar | 3: Cukup | 4: Lengkap | 5: Sangat Lengkap" }
+    ];
+
+    const PAIRS = [
+      [0, 1], [0, 2], [0, 3], [0, 4], [0, 5],
+      [1, 2], [1, 3], [1, 4], [1, 5],
+      [2, 3], [2, 4], [2, 5],
+      [3, 4], [3, 5],
+      [4, 5]
+    ];
+
+    const SAATY_OPTIONS = [
+      { label: "—", val: "" },
+      { label: "9 (A Mutlak)", val: 9 },
+      { label: "8", val: 8 },
+      { label: "7 (A Sangat)", val: 7 },
+      { label: "6", val: 6 },
+      { label: "5 (A Jelas)", val: 5 },
+      { label: "4", val: 4 },
+      { label: "3 (A Sedikit)", val: 3 },
+      { label: "2", val: 2 },
+      { label: "1 (Sama)", val: 1 },
+      { label: "1/2", val: 1 / 2 },
+      { label: "1/3 (B Sedikit)", val: 1 / 3 },
+      { label: "1/4", val: 1 / 4 },
+      { label: "1/5 (B Jelas)", val: 1 / 5 },
+      { label: "1/6", val: 1 / 6 },
+      { label: "1/7 (B Sangat)", val: 1 / 7 },
+      { label: "1/8", val: 1 / 8 },
+      { label: "1/9 (B Mutlak)", val: 1 / 9 }
+    ];
+
+    // 5 respondents from Excel sheet 2_Wawancara_AHP (Resp. 1 alone = PDF draft)
+    const EXCEL_5_RESP = [
+      [5, 4, 5, 6, 5],
+      [4, 4, 5, 3, 4],
+      [7, 6, 7, 7, 8],
+      [2, 2, 3, 2, 2],
+      [2, 3, 2, 2, 3],
+      [0.5, 1, 0.5, 1, 0.5],
+      [2, 2, 3, 2, 2],
+      [1 / 3, 1 / 3, 0.25, 1 / 3, 1 / 3],
+      [1 / 3, 1 / 3, 1 / 3, 0.25, 1 / 3],
+      [3, 2, 3, 3, 2],
+      [0.5, 1 / 3, 0.5, 0.5, 1 / 3],
+      [0.5, 0.5, 1 / 3, 0.5, 0.5],
+      [0.2, 0.25, 0.2, 0.2, 0.25],
+      [0.25, 0.2, 0.25, 0.2, 0.25],
+      [1, 1, 2, 1, 1]
+    ];
+
+    const DEFAULT_RESP_LOG = [
+      { id: "Resp. 1", name: "[DUMMY] Responden Mahasiswa 1", prodi: "Sistem Informasi (Dummy)", date: "2026-12-09", bank: "Simulasi Sementara", status: "BELUM ADA (Ganti Asli + Foto)" },
+      { id: "Resp. 2", name: "[DUMMY] Responden Mahasiswa 2", prodi: "Sistem Informasi (Dummy)", date: "2026-12-09", bank: "Simulasi Sementara", status: "BELUM ADA (Ganti Asli + Foto)" },
+      { id: "Resp. 3", name: "[DUMMY] Responden Mahasiswa 3", prodi: "Sistem Informasi (Dummy)", date: "2026-12-09", bank: "Simulasi Sementara", status: "BELUM ADA (Ganti Asli + Foto)" },
+      { id: "Resp. 4", name: "[DUMMY] Responden Mahasiswa 4", prodi: "Sistem Informasi (Dummy)", date: "2026-12-09", bank: "Simulasi Sementara", status: "BELUM ADA (Ganti Asli + Foto)" },
+      { id: "Resp. 5", name: "[DUMMY] Responden Mahasiswa 5", prodi: "Sistem Informasi (Dummy)", date: "2026-12-09", bank: "Simulasi Sementara", status: "BELUM ADA (Ganti Asli + Foto)" }
+    ];
+
+    const DEFAULT_ALTERNATIVES = [
+      { code: "A1", type: "Konvensional", bank: "BCA", product: "Tahapan Xpresi", c1: 10000, c2: 50000, c3: 10000, c4: 0.03, c5: 3, c6: 4, source: "RIPLAY Tahapan Xpresi BCA (9 Jan 2026) - bca.co.id" },
+      { code: "A2", type: "Konvensional", bank: "BCA", product: "Tahapan BCA", c1: 14000, c2: 500000, c3: 50000, c4: 0.01, c5: 3, c6: 4, source: "RIPLAY Tahapan BCA Paspor Blue GPN (12 Nov 2025) - bca.co.id" },
+      { code: "A3", type: "Konvensional", bank: "BRI", product: "Tabungan BritAma Rencana", c1: 0, c2: 100000, c3: 1000000, c4: 2.0, c5: 4, c6: 2, source: "RIPLAY Personal BRI BritAma Rencana - bri.co.id" },
+      { code: "A4", type: "Konvensional", bank: "BRI", product: "Tabungan Simpedes Reguler", c1: 6500, c2: 50000, c3: 25000, c4: 0.0, c5: 3, c6: 4, source: "RIPLAY Umum BRI Simpedes Reguler - bri.co.id" },
+      { code: "A5", type: "Konvensional", bank: "BNI", product: "BNI Taplus", c1: 11000, c2: 250000, c3: 150000, c4: 0.1, c5: 4, c6: 4, source: "RIPLAY Umum BNI Taplus (Nov 2023, Non-Jabodetabek) - bni.co.id" },
+      { code: "A6", type: "Konvensional", bank: "Bank Mandiri", product: "Mandiri Tabungan NOW", c1: 6000, c2: 100000, c3: 25000, c4: 0.0, c5: 3, c6: 4, source: "RIPLAY Umum Mandiri Tabungan NOW - bankmandiri.co.id" },
+      { code: "A7", type: "Konvensional", bank: "Bank Mandiri", product: "Mandiri Tabungan Rupiah", c1: 13000, c2: 500000, c3: 100000, c4: 0.0, c5: 3, c6: 4, source: "RIPLAY Umum Mandiri Tabungan Rupiah - bankmandiri.co.id" },
+      { code: "A8", type: "Konvensional", bank: "CIMB Niaga", product: "OCTO Savers", c1: 0, c2: 100000, c3: 50000, c4: 0.0, c5: 1, c6: 4, source: "RIPLAY Personal OCTO Savers (Kartu Digital, 1 Okt 2025) - cimbniaga.co.id" },
+      { code: "A9", type: "Konvensional", bank: "Permata Bank", product: "PermataME", c1: 0, c2: 0, c3: 0, c4: 0.0, c5: 1, c6: 5, source: "RIPLAY Umum PermataME (Online Onboarding) - permatabank.com" },
+      { code: "A10", type: "Digital", bank: "SeaBank", product: "Tabungan SeaBank", c1: 0, c2: 0, c3: 0, c4: 2.5, c5: 1, c6: 3, source: "RIPLAY Umum Tabungan Digital SeaBank (12 Okt 2026) - seabank.co.id" },
+      { code: "A11", type: "Syariah", bank: "Bank Aladin Syariah", product: "Tabungan Ala Dompet", c1: 0, c2: 0, c3: 1000, c4: 0.6, c5: 2, c6: 4, source: "RIPLAY Ala Dompet (4 Mar 2025; Nisbah 6% x ERG 10%) - aladinbank.id" },
+      { code: "A12", type: "Konvensional", bank: "Hibank", product: "TabunganKu", c1: 0, c2: 20000, c3: 20000, c4: 1.0, c5: 4, c6: 1, source: "RIPLAY Umum TabunganKu Hibank (25 Mei 2026) - hibank.co.id" },
+      { code: "A13", type: "Konvensional", bank: "BNI", product: "BNI Taplus Muda", c1: 5000, c2: 100000, c3: 0, c4: 0.25, c5: 4, c6: 4, source: "RIPLAY Umum BNI Taplus Muda (25 Mar 2026) - bni.co.id" },
+      { code: "A14", type: "Syariah", bank: "BSI", product: "BSI Easy Wadiah", c1: 0, c2: 100000, c3: 50000, c4: 0.0, c5: 4, c6: 4, source: "RIPLAY Personal BSI Tabungan Easy Wadiah (12 Mei 2026) - bankbsi.co.id" },
+      { code: "A15", type: "Syariah", bank: "BSI", product: "BSI Easy Mudharabah", c1: 10000, c2: 100000, c3: 50000, c4: 0.09, c5: 4, c6: 4, source: "RIPLAY Umum BSI Easy Mudharabah (Nisbah 1%) - bankbsi.co.id" },
+      { code: "A16", type: "Konvensional", bank: "Bank Danamon", product: "Danamon Save (D-Save)", c1: 0, c2: 0, c3: 0, c4: 0.1, c5: 2, c6: 5, source: "RIPLAY Umum Danamon Save (1 Sep 2026) - bdi.co.id" },
+      { code: "A17", type: "Konvensional", bank: "OCBC", product: "Tabungan Nyala", c1: 10000, c2: 200000, c3: 1000000, c4: 0.0, c5: 1, c6: 5, source: "RIPLAY Layanan Nyala (Ver.2026-07) - ocbc.id" },
+      { code: "A18", type: "Syariah", bank: "Bank Jago Syariah", product: "Aplikasi Jago Syariah (Kantong Nabung/Bayar)", c1: 0, c2: 0, c3: 0, c4: 0.0, c5: 1, c6: 5, source: "RIPLAY Umum Aplikasi Jago Syariah (29 Mei 2026) - jago.com" },
+      { code: "A19", type: "Digital", bank: "Bank Neo Commerce", product: "Tabungan NOW", c1: 0, c2: 0, c3: 0, c4: 4.0, c5: 1, c6: 3, source: "RIPLAY Personal Tabungan NOW (Jul 2026) - bankneocommerce.co.id" },
+      { code: "A20", type: "Digital", bank: "Bank Jago", product: "Kantong Jago (Nabung/Bayar)", c1: 0, c2: 0, c3: 0, c4: 0.5, c5: 2, c6: 5, source: "RIPLAY Personal Kantong Jago (17 Nov 2026) - jago.com" },
+      { code: "A21", type: "Syariah", bank: "BTN", product: "Tabungan BTN Batara iB", c1: 5000, c2: 100000, c3: 100000, c4: 0.0, c5: 3, c6: 4, source: "RIPLAY Umum Tabungan BTN Batara iB (Jan 2024; Wadiah) - btn.co.id" },
+      { code: "A22", type: "Digital", bank: "Superbank", product: "Tabungan Utama", c1: 0, c2: 0, c3: 0, c4: 5.0, c5: 1, c6: 3, source: "RIPLAY Umum Superbank Tabungan Digital (14 Sep 2026; gratis 200x/bln) - superbank.id" },
+      { code: "A23", type: "Digital", bank: "BCA Digital (blu)", product: "bluAccount", c1: 0, c2: 0, c3: 1000, c4: 0.5, c5: 1, c6: 5, source: "RIPLAY bluAccount v2 + blubybcadigital.id/info/fees-rates" },
+      { code: "A24", type: "Digital", bank: "SMBC Indonesia (Jenius)", product: "Tabungan Jenius", c1: 10000, c2: 0, c3: 0, c4: 0.0, c5: 1, c6: 5, source: "RIPLAY Tabungan Jenius v7.0 (14 Sep 2026; Feesible 10rb) - jenius.com" },
+      { code: "A25", type: "Digital", bank: "Krom Bank Indonesia", product: "Kantong Tabungan", c1: 0, c2: 0, c3: 0, c4: 6.0, c5: 1, c6: 3, source: "RIPLAY Umum Kantong Tabungan Krom Bank (9 Jul 2026; gratis 100x/bln)" },
+      { code: "A26", type: "Konvensional", bank: "Bank Mandiri", product: "Mandiri TabunganKU", c1: 0, c2: 20000, c3: 20000, c4: 0.01, c5: 4, c6: 2, source: "RIPLAY Mandiri TabunganKU (bunga simulasi 0,01%)" },
+      { code: "A27", type: "Syariah", bank: "Bank Jatim", product: "Tabungan Santri", c1: 1500, c2: 5000, c3: 5000, c4: 0.0, c5: 3, c6: 4, source: "RIPLAY Tabungan Santri Bank Jatim (19 Jan 2026; Wadiah)" },
+      { code: "A28", type: "Syariah", bank: "Maybank Indonesia", product: "Maybank Tabungan U iB", c1: 0, c2: 50000, c3: 50000, c4: 0.0, c5: 2, c6: 5, source: "RIPLAY Umum Maybank Tabungan U iB (Feb 2024; Mudharabah) - maybank.co.id" },
+      { code: "A29", type: "Digital", bank: "LINE Bank (Hana Bank)", product: "Tabungan LINE Bank", c1: 0, c2: 0, c3: 1000, c4: 0.0, c5: 1, c6: 5, source: "RIPLAY Umum Tabungan LINE Bank (gratis BI-FAST 1.000x/bln) - linebank.co.id" },
+      { code: "A30", type: "Konvensional", bank: "BRI", product: "Tabungan BritAma Umum", c1: 12000, c2: 250000, c3: 50000, c4: 0.0, c5: 3, c6: 4, source: "RIPLAY Umum BRI Tabungan BritAma Umum - bri.co.id" }
+    ];
+
+    // ==================== APPLICATION STATE ====================
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return null;
+    }
+    const saved = loadSaved();
+
+    let state = {
+      activeTab: "dashboard",
+      activeSawStage: "rank",
+      alternatives: saved?.alternatives || JSON.parse(JSON.stringify(DEFAULT_ALTERNATIVES)),
+      respondents: saved?.respondents || EXCEL_5_RESP.map(r => [...r]),
+      respLog: saved?.respLog || JSON.parse(JSON.stringify(DEFAULT_RESP_LOG)),
+      sensTargetIdx: 0,
+      sensWeight: 0.3847,
+      sensMode: "baseline",
+      charts: { top10: null, bankType: null, ahpWeights: null }
+    };
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          alternatives: state.alternatives,
+          respondents: state.respondents,
+          respLog: state.respLog
+        }));
+      } catch (_) {}
+    }
+
+    // ==================== MATH ENGINE (EXACT EXCEL PARITY) ====================
+    function toScaleX(alt) {
+      const s1 = alt.c1 <= 0 ? 1 : alt.c1 <= 5000 ? 2 : alt.c1 <= 10000 ? 3 : alt.c1 <= 15000 ? 4 : 5;
+      const s2 = alt.c2 <= 0 ? 1 : alt.c2 <= 50000 ? 2 : alt.c2 <= 100000 ? 3 : alt.c2 <= 250000 ? 4 : 5;
+      const s3 = alt.c3 <= 0 ? 1 : alt.c3 <= 10000 ? 2 : alt.c3 <= 25000 ? 3 : alt.c3 <= 50000 ? 4 : 5;
+      const s4 = alt.c4 <= 0 ? 1 : alt.c4 <= 0.50 ? 2 : alt.c4 <= 2.00 ? 3 : alt.c4 <= 4.00 ? 4 : 5;
+      const s5 = Math.max(1, Math.min(4, Number(alt.c5) || 1));
+      const s6 = Math.max(1, Math.min(5, Number(alt.c6) || 1));
+      return [s1, s2, s3, s4, s5, s6];
+    }
+
+    function computeAHP() {
+      const n = 6;
+      const geoMeans = PAIRS.map((_, pIdx) => {
+        const vals = state.respondents[pIdx].map(v => v === "" ? NaN : Number(v)).filter(v => !isNaN(v) && v > 0);
+        if (!vals.length) return 1;
+        return Math.pow(vals.reduce((acc, v) => acc * v, 1), 1 / vals.length);
+      });
+
+      const activeRespCount = [0, 1, 2, 3, 4].filter(rIdx =>
+        state.respondents.some(row => row[rIdx] !== "" && !isNaN(Number(row[rIdx])) && Number(row[rIdx]) > 0)
+      ).length;
+
+      const matrix = Array.from({ length: n }, () => Array(n).fill(1));
+      PAIRS.forEach(([i, j], idx) => {
+        matrix[i][j] = geoMeans[idx];
+        matrix[j][i] = 1 / geoMeans[idx];
+      });
+
+      const colSums = Array(n).fill(0);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) colSums[j] += matrix[i][j];
+
+      const norm = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => matrix[i][j] / colSums[j]));
+      const weights = norm.map(row => row.reduce((a, b) => a + b, 0) / n);
+      const aw = matrix.map(row => row.reduce((acc, v, j) => acc + v * weights[j], 0));
+      const lambdas = aw.map((v, i) => v / weights[i]);
+      const lambdaMax = lambdas.reduce((a, b) => a + b, 0) / n;
+      const ci = (lambdaMax - n) / (n - 1);
+      const ri = 1.24;
+      const cr = ci / ri;
+
+      return { geoMeans, activeRespCount, matrix, colSums, norm, weights, aw, lambdas, lambdaMax, ci, ri, cr, valid: cr <= 0.10 };
+    }
+
+    function computeSAW(weights) {
+      const X = state.alternatives.map(toScaleX);
+      const mins = Array(6).fill(Infinity);
+      const maxs = Array(6).fill(-Infinity);
+      X.forEach(row => {
+        for (let j = 0; j < 6; j++) {
+          if (row[j] < mins[j]) mins[j] = row[j];
+          if (row[j] > maxs[j]) maxs[j] = row[j];
+        }
+      });
+
+      const R = X.map(row => row.map((v, j) =>
+        CRITERIA[j].type === "Cost" ? (v > 0 ? mins[j] / v : 0) : (maxs[j] > 0 ? v / maxs[j] : 0)
+      ));
+
+      const weighted = R.map(row => row.map((r, j) => r * weights[j]));
+      const scores = weighted.map(row => row.reduce((a, b) => a + b, 0));
+
+      const ranks = scores.map(s => {
+        let better = 0;
+        for (let k = 0; k < scores.length; k++) if (scores[k] > s + 1e-12) better++;
+        return better + 1;
+      });
+
+      const rows = state.alternatives.map((alt, idx) => ({ idx, alt, x: X[idx], r: R[idx], wr: weighted[idx], vi: scores[idx], rank: ranks[idx] }));
+      return { X, mins, maxs, R, weighted, scores, ranks, rows };
+    }
+
+    function computeSensitivityWeights(baseWeights, targetIdx, newWeight) {
+      const wNew = Math.max(0.01, Math.min(0.95, newWeight));
+      const remBase = 1 - baseWeights[targetIdx];
+      return baseWeights.map((w, j) => j === targetIdx ? wNew : (remBase > 1e-9 ? w * ((1 - wNew) / remBase) : (1 - wNew) / 5));
+    }
+
+    function countChanged(baseSaw, testSaw) {
+      let c = 0;
+      for (let i = 0; i < baseSaw.rows.length; i++) if (baseSaw.rows[i].rank !== testSaw.rows[i].rank) c++;
+      return c;
+    }
+
+    // ==================== FORMATTERS & HELPERS ====================
+    const fmtNum = (n, d = 4) => Number(n).toFixed(d).replace(".", ",");
+    const fmtPct = (n) => (Number(n) * 100).toFixed(2).replace(".", ",") + "%";
+    const fmtRp = (n) => "Rp" + Number(n).toLocaleString("id-ID");
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    function typeBadge(type) {
+      if (type === "Digital") return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">Digital</span>';
+      if (type === "Syariah") return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Syariah</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">Konvensional</span>';
+    }
+
+    function showToast(msg, tone = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const colors = tone === "success" ? "bg-emerald-700 text-white" : "bg-slate-900 text-white";
+      el.className = `toast-enter px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      const ahp = computeAHP();
+      const saw = computeSAW(ahp.weights);
+
+      if (state.sensMode === "baseline") state.sensWeight = ahp.weights[state.sensTargetIdx];
+      const sensWeights = state.sensMode === "baseline" ? [...ahp.weights] : computeSensitivityWeights(ahp.weights, state.sensTargetIdx, state.sensWeight);
+      const sensSaw = computeSAW(sensWeights);
+
+      renderBanner(ahp);
+      renderDashboard(ahp, saw);
+      renderDataTab(ahp);
+      renderAhpTab(ahp);
+      renderSawTab(saw);
+      renderEvaluasiTab(ahp, saw, sensWeights, sensSaw);
+      renderLaporanTab(ahp, saw);
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderSensitivityOnly() {
+      const ahp = computeAHP();
+      const saw = computeSAW(ahp.weights);
+      const sensWeights = state.sensMode === "baseline" ? [...ahp.weights] : computeSensitivityWeights(ahp.weights, state.sensTargetIdx, state.sensWeight);
+      const sensSaw = computeSAW(sensWeights);
+      renderEvaluasiTab(ahp, saw, sensWeights, sensSaw);
+    }
+
+    function renderBanner(ahp) {
+      const bannerText = document.getElementById("statusBannerText");
+      const toggleBtn = document.getElementById("toggleDatasetBtn");
+      if (ahp.activeRespCount > 1) {
+        bannerText.innerHTML = `<strong>Mode Workbook Excel (${ahp.activeRespCount} Responden — Geometric Mean):</strong> Bobot AHP dihitung otomatis dengan CR = <strong>${fmtNum(ahp.cr, 4)}</strong>. Ganti entri <em>[DUMMY]</em> pada tab <em>Perhitungan AHP</em> dengan data wawancara asli bila sudah siap.`;
+        toggleBtn.textContent = "Beralih ke 1 Resp. (PDF)";
+      } else {
+        bannerText.innerHTML = `<strong>Mode Draf PDF (1 Responden — Resp. 1):</strong> Bobot AHP mencocokkan angka pada naskah PDF dengan CR = <strong>${fmtNum(ahp.cr, 4)}</strong>. Klik tombol di kanan untuk kembali ke 5 responden Excel.`;
+        toggleBtn.textContent = "Beralih ke 5 Resp. (Excel)";
+      }
+    }
+
+    function renderDashboard(ahp, saw) {
+      const nKonv = state.alternatives.filter(a => a.type === "Konvensional").length;
+      const nSyr = state.alternatives.filter(a => a.type === "Syariah").length;
+      const nDig = state.alternatives.filter(a => a.type === "Digital").length;
+
+      document.getElementById("kpiTotalAlt").textContent = `${state.alternatives.length} Bank`;
+      document.getElementById("kpiBreakdownAlt").textContent = `${nKonv} Konvensional · ${nSyr} Syariah · ${nDig} Digital`;
+      document.getElementById("kpiCriteriaResp").textContent = `6 Kriteria · ${ahp.activeRespCount} Resp.`;
+
+      const maxWIdx = ahp.weights.indexOf(Math.max(...ahp.weights));
+      document.getElementById("kpiTopWeight").textContent = `Dominan: ${CRITERIA[maxWIdx].code} ${CRITERIA[maxWIdx].name} (${fmtPct(ahp.weights[maxWIdx])})`;
+
+      const crValEl = document.getElementById("kpiCRValue");
+      const crBadgeEl = document.getElementById("kpiCRBadge");
+      crValEl.textContent = fmtNum(ahp.cr, 4);
+      if (ahp.valid) {
+        crValEl.className = "text-2xl font-bold text-emerald-700 tabular-nums";
+        crBadgeEl.className = "text-xs font-medium text-emerald-600 mt-1";
+        crBadgeEl.textContent = "KONSISTEN (VALID ≤ 0,10)";
+      } else {
+        crValEl.className = "text-2xl font-bold text-red-600 tabular-nums";
+        crBadgeEl.className = "text-xs font-medium text-red-600 mt-1";
+        crBadgeEl.textContent = "TIDAK KONSISTEN (> 0,10)";
+      }
+
+      const sorted = [...saw.rows].sort((a, b) => a.rank - b.rank || b.vi - a.vi);
+      const top1s = sorted.filter(r => r.rank === 1);
+      document.getElementById("kpiTop1Name").textContent = top1s.map(r => r.alt.product.startsWith("Aplikasi") ? "Jago Syariah" : r.alt.product).join(" & ");
+      document.getElementById("kpiTop1Score").textContent = `Nilai Preferensi Vi = ${fmtNum(top1s[0].vi, 4)}`;
+
+      if (typeof Chart !== "undefined" && state.activeTab === "dashboard") {
+        const top10 = sorted.slice(0, 10);
+        if (state.charts.top10) state.charts.top10.destroy();
+        state.charts.top10 = new Chart(document.getElementById("chartTop10"), {
+          type: "bar",
+          data: {
+            labels: top10.map(r => `#${r.rank} ${r.alt.bank} - ${r.alt.product}`.slice(0, 32)),
+            datasets: [{
+              label: "Nilai Preferensi (Vi)",
+              data: top10.map(r => Number(r.vi.toFixed(4))),
+              backgroundColor: top10.map(r => r.rank === 1 ? "#1e3a5f" : r.rank <= 3 ? "#2563eb" : "#60a5fa"),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 250 },
+            plugins: { legend: { display: false } },
+            scales: { x: { min: 0, max: 1 } }
+          }
+        });
+
+        const avgByType = ["Digital", "Syariah", "Konvensional"].map(t => {
+          const subset = saw.rows.filter(r => r.alt.type === t);
+          return subset.length ? subset.reduce((acc, r) => acc + r.vi, 0) / subset.length : 0;
+        });
+
+        if (state.charts.bankType) state.charts.bankType.destroy();
+        state.charts.bankType = new Chart(document.getElementById("chartBankType"), {
+          type: "bar",
+          data: {
+            labels: ["Bank Digital", "Bank Syariah", "Konvensional"],
+            datasets: [{
+              label: "Rata-rata Vi",
+              data: avgByType.map(v => Number(v.toFixed(4))),
+              backgroundColor: ["#2563eb", "#059669", "#64748b"],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 250 },
+            plugins: { legend: { display: false } },
+            scales: { y: { min: 0, max: 1 } }
+          }
+        });
+      }
+    }
+
+    function renderDataTab(ahp) {
+      document.getElementById("criteriaTableBody").innerHTML = CRITERIA.map((c, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2.5 font-bold text-slate-900">${c.code}</td>
+          <td class="px-3 py-2.5 font-medium text-slate-800">${c.name}</td>
+          <td class="px-3 py-2.5 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${c.type === "Cost" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">${c.type}</span>
+          </td>
+          <td class="px-3 py-2.5 text-right font-semibold text-blue-700 tabular-nums">${fmtPct(ahp.weights[i])}</td>
+          <td class="px-3 py-2.5 text-slate-600 text-xs">${c.scaleDesc}</td>
+        </tr>
+      `).join("");
+
+      const q = (document.getElementById("searchAltInput").value || "").toLowerCase();
+      const filterT = document.getElementById("filterTypeSelect").value;
+      const filtered = state.alternatives
+        .map((alt, idx) => ({ alt, idx }))
+        .filter(({ alt }) => (filterT === "ALL" || alt.type === filterT) &&
+          (`${alt.code} ${alt.bank} ${alt.product} ${alt.source || ""}`.toLowerCase().includes(q)));
+
+      document.getElementById("altTableBody").innerHTML = filtered.map(({ alt, idx }) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-bold text-slate-900">${esc(alt.code)}</td>
+          <td class="px-3 py-2">${typeBadge(alt.type)}</td>
+          <td class="px-3 py-2">
+            <div class="font-medium text-slate-800">${esc(alt.bank)} — ${esc(alt.product)}</div>
+            ${alt.source ? `<div class="text-[10px] text-slate-400 truncate max-w-xs" title="${esc(alt.source)}">${esc(alt.source)}</div>` : ""}
+          </td>
+          <td class="px-3 py-2 text-right">${fmtRp(alt.c1)}</td>
+          <td class="px-3 py-2 text-right">${fmtRp(alt.c2)}</td>
+          <td class="px-3 py-2 text-right">${fmtRp(alt.c3)}</td>
+          <td class="px-3 py-2 text-right">${fmtNum(alt.c4, 2)}%</td>
+          <td class="px-3 py-2 text-center">${alt.c5}</td>
+          <td class="px-3 py-2 text-center">${alt.c6}</td>
+          <td class="px-3 py-2 text-center whitespace-nowrap space-x-2">
+            <button type="button" data-edit-alt="${idx}" class="text-blue-600 hover:text-blue-800 font-semibold text-xs">Edit</button>
+            <button type="button" data-del-alt="${idx}" class="text-rose-500 hover:text-rose-700 font-semibold text-xs">Hapus</button>
+          </td>
+        </tr>
+      `).join("") || '<tr><td colspan="10" class="px-4 py-6 text-center text-slate-400">Tidak ada alternatif yang cocok dengan pencarian.</td></tr>';
+    }
+
+    function renderAhpTab(ahp) {
+      const optHtml = (selectedVal) => SAATY_OPTIONS.map(opt => {
+        const isSel = selectedVal !== "" && opt.val !== "" && Math.abs(Number(selectedVal) - Number(opt.val)) < 1e-4;
+        return `<option value="${opt.val}" ${isSel ? "selected" : ""}>${opt.label}</option>`;
+      }).join("");
+
+      document.getElementById("ahpInputBody").innerHTML = PAIRS.map(([i, j], pIdx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2.5 py-2 text-center font-semibold text-slate-500">${pIdx + 1}</td>
+          <td class="px-2.5 py-2 font-medium text-slate-800">${CRITERIA[i].code} ${CRITERIA[i].name}</td>
+          <td class="px-2.5 py-2 text-slate-700">${CRITERIA[j].code} ${CRITERIA[j].name}</td>
+          ${[0, 1, 2, 3, 4].map(rIdx => `
+            <td class="px-1.5 py-1.5 text-center">
+              <select data-pair="${pIdx}" data-resp="${rIdx}" class="ahp-select w-20 px-1 py-1 text-[11px] border border-slate-300 rounded bg-white">
+                ${optHtml(state.respondents[pIdx][rIdx])}
+              </select>
+            </td>
+          `).join("")}
+          <td class="px-2.5 py-2 text-right font-bold text-blue-800 bg-blue-50/60">${fmtNum(ahp.geoMeans[pIdx], 3)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("respLogBody").innerHTML = state.respLog.map((r, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2.5 py-1.5 font-bold text-slate-700 whitespace-nowrap">${esc(r.id)}</td>
+          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="name" value="${esc(r.name)}" class="w-full min-w-[160px] px-2 py-1 text-xs border border-slate-200 rounded bg-amber-50/40" /></td>
+          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="prodi" value="${esc(r.prodi)}" class="w-full min-w-[140px] px-2 py-1 text-xs border border-slate-200 rounded bg-amber-50/40" /></td>
+          <td class="px-1.5 py-1"><input type="date" data-rlog="${idx}" data-field="date" value="${esc(r.date)}" class="px-2 py-1 text-xs border border-slate-200 rounded bg-amber-50/40" /></td>
+          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="bank" value="${esc(r.bank)}" class="w-full min-w-[120px] px-2 py-1 text-xs border border-slate-200 rounded bg-amber-50/40" /></td>
+          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="status" value="${esc(r.status)}" class="w-full min-w-[150px] px-2 py-1 text-xs border border-slate-200 rounded bg-amber-50/40" /></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("ahpPairwiseBody").innerHTML = CRITERIA.map((c, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2.5 py-2 text-left font-bold text-slate-800">${c.code}</td>
+          ${ahp.matrix[i].map(v => `<td class="px-2.5 py-2">${fmtNum(v, 3)}</td>`).join("")}
+        </tr>
+      `).join("") + `
+        <tr class="bg-slate-100 font-bold text-slate-900">
+          <td class="px-2.5 py-2 text-left">Jumlah</td>
+          ${ahp.colSums.map(v => `<td class="px-2.5 py-2">${fmtNum(v, 3)}</td>`).join("")}
+        </tr>
+      `;
+
+      document.getElementById("ahpNormBody").innerHTML = CRITERIA.map((c, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2.5 py-2 text-left font-bold text-slate-800">${c.code}</td>
+          ${ahp.norm[i].map(v => `<td class="px-2 py-2">${fmtNum(v, 3)}</td>`).join("")}
+          <td class="px-2.5 py-2 font-bold text-blue-800 bg-blue-50/60">${fmtNum(ahp.weights[i], 4)}</td>
+        </tr>
+      `).join("") + `
+        <tr class="bg-slate-100 font-bold text-slate-900">
+          <td class="px-2.5 py-2 text-left" colspan="7">Total Bobot Prioritas (Wajib = 1,0000)</td>
+          <td class="px-2.5 py-2 text-emerald-700">${fmtNum(ahp.weights.reduce((a, b) => a + b, 0), 4)}</td>
+        </tr>
+      `;
+
+      document.getElementById("ahpLambdaMax").textContent = fmtNum(ahp.lambdaMax, 4);
+      document.getElementById("ahpCI").textContent = fmtNum(ahp.ci, 4);
+      document.getElementById("ahpCR").textContent = fmtNum(ahp.cr, 4);
+
+      const pill = document.getElementById("ahpCrStatusPill");
+      const crBox = document.getElementById("ahpCRBox");
+      if (ahp.valid) {
+        pill.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+        pill.textContent = "KONSISTEN (VALID ≤ 0,10)";
+        crBox.className = "p-3 rounded-lg bg-emerald-50 border border-emerald-200";
+      } else {
+        pill.className = "px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800";
+        pill.textContent = "TIDAK KONSISTEN (> 0,10)";
+        crBox.className = "p-3 rounded-lg bg-red-50 border border-red-200";
+      }
+
+      document.getElementById("ahpEigenBody").innerHTML = CRITERIA.map((c, i) => `
+        <tr>
+          <td class="px-2.5 py-1.5 text-left font-semibold">${c.code} ${c.name}</td>
+          <td class="px-2.5 py-1.5">${fmtNum(ahp.weights[i], 4)}</td>
+          <td class="px-2.5 py-1.5">${fmtNum(ahp.aw[i], 4)}</td>
+          <td class="px-2.5 py-1.5 font-semibold">${fmtNum(ahp.lambdas[i], 4)}</td>
+        </tr>
+      `).join("");
+
+      if (typeof Chart !== "undefined" && state.activeTab === "ahp") {
+        if (state.charts.ahpWeights) state.charts.ahpWeights.destroy();
+        state.charts.ahpWeights = new Chart(document.getElementById("chartAhpWeights"), {
+          type: "bar",
+          data: {
+            labels: CRITERIA.map(c => `${c.code} ${c.name.split(" ")[0]}`),
+            datasets: [{
+              label: "Bobot Prioritas (%)",
+              data: ahp.weights.map(w => Number((w * 100).toFixed(2))),
+              backgroundColor: ["#1e3a5f", "#64748b", "#475569", "#94a3b8", "#2563eb", "#0ea5e9"],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 250 },
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, max: 50 } }
+          }
+        });
+      }
+    }
+
+    function renderSawTab(saw) {
+      const filterT = document.getElementById("sawFilterType").value;
+      const sorted = [...saw.rows]
+        .sort((a, b) => a.rank - b.rank || b.vi - a.vi)
+        .filter(r => filterT === "ALL" || r.alt.type === filterT);
+
+      document.getElementById("sawRankBody").innerHTML = sorted.map(r => `
+        <tr class="${r.rank <= 3 ? "bg-blue-50/40" : "hover:bg-slate-50"}">
+          <td class="px-2.5 py-2 text-center font-bold ${r.rank === 1 ? "text-amber-600" : "text-slate-700"}">#${r.rank}</td>
+          <td class="px-2.5 py-2 text-left font-bold">${esc(r.alt.code)}</td>
+          <td class="px-2.5 py-2 text-left">${typeBadge(r.alt.type)}</td>
+          <td class="px-2.5 py-2 text-left font-medium text-slate-800">${esc(r.alt.bank)} — ${esc(r.alt.product)}</td>
+          ${r.wr.map(v => `<td class="px-2 py-2">${fmtNum(v, 4)}</td>`).join("")}
+          <td class="px-2.5 py-2 font-bold text-blue-900 bg-blue-50/70">${fmtNum(r.vi, 4)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("sawNormBody").innerHTML = saw.rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2.5 py-2 text-left font-bold">${esc(r.alt.code)}</td>
+          <td class="px-2.5 py-2 text-left font-medium text-slate-800">${esc(r.alt.bank)} — ${esc(r.alt.product)}</td>
+          ${r.r.map(v => `<td class="px-2.5 py-2">${fmtNum(v, 3)}</td>`).join("")}
+        </tr>
+      `).join("");
+
+      document.getElementById("sawMatrixBody").innerHTML = saw.rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2.5 py-2 text-left font-bold">${esc(r.alt.code)}</td>
+          <td class="px-2.5 py-2 text-left font-medium text-slate-800">${esc(r.alt.bank)} — ${esc(r.alt.product)}</td>
+          ${r.x.map(v => `<td class="px-2.5 py-2 font-semibold">${v}</td>`).join("")}
+        </tr>
+      `).join("") + `
+        <tr class="bg-slate-100 font-bold text-slate-900">
+          <td class="px-2.5 py-2 text-left" colspan="2">Nilai Min (Pembilang Cost)</td>
+          ${saw.mins.map(v => `<td class="px-2.5 py-2 text-rose-700">${v}</td>`).join("")}
+        </tr>
+        <tr class="bg-slate-100 font-bold text-slate-900">
+          <td class="px-2.5 py-2 text-left" colspan="2">Nilai Max (Penyebut Benefit)</td>
+          ${saw.maxs.map(v => `<td class="px-2.5 py-2 text-emerald-700">${v}</td>`).join("")}
+        </tr>
+      `;
+    }
+
+    function renderEvaluasiTab(ahp, saw, sensWeights, sensSaw) {
+      document.getElementById("sensCriterionSelect").value = String(state.sensTargetIdx);
+      const slider = document.getElementById("sensWeightSlider");
+      if (document.activeElement !== slider) slider.value = state.sensWeight.toFixed(2);
+      document.getElementById("sensWeightDisplay").textContent = `${fmtNum(sensWeights[state.sensTargetIdx], 4)} (${fmtPct(sensWeights[state.sensTargetIdx])})`;
+      document.getElementById("sensSumWeight").textContent = fmtNum(sensWeights.reduce((a, b) => a + b, 0), 4);
+
+      document.getElementById("sensWeightPills").innerHTML = CRITERIA.map((c, i) => `
+        <div class="p-1.5 rounded-lg border ${i === state.sensTargetIdx && state.sensMode !== "baseline" ? "bg-blue-100 border-blue-400 font-bold text-blue-900" : "bg-white border-slate-200 text-slate-700"}">
+          <div>${c.code}</div>
+          <div>${fmtPct(sensWeights[i])}</div>
+        </div>
+      `).join("");
+
+      let changed = 0;
+      document.getElementById("sensTableBody").innerHTML = saw.rows.map((baseRow, idx) => {
+        const sRow = sensSaw.rows[idx];
+        const delta = baseRow.rank - sRow.rank;
+        if (delta !== 0) changed++;
+        const deltaHtml = delta > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">+${delta}</span>`
+          : delta < 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">${delta}</span>`
+          : `<span class="text-slate-400">0</span>`;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 text-left font-bold">${esc(baseRow.alt.code)}</td>
+            <td class="px-3 py-2 text-left font-medium text-slate-800">${esc(baseRow.alt.bank)} — ${esc(baseRow.alt.product)}</td>
+            <td class="px-3 py-2">${fmtNum(baseRow.vi, 4)}</td>
+            <td class="px-3 py-2 text-center font-semibold">#${baseRow.rank}</td>
+            <td class="px-3 py-2 font-semibold text-blue-800">${fmtNum(sRow.vi, 4)}</td>
+            <td class="px-3 py-2 text-center font-bold">#${sRow.rank}</td>
+            <td class="px-3 py-2 text-center">${deltaHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("sensChangedCount").textContent = `${changed} / ${state.alternatives.length} Berubah`;
+      const stabEl = document.getElementById("sensStabilityLabel");
+      if (changed === 0) {
+        stabEl.className = "inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+        stabEl.textContent = "Baseline / Sangat Stabil";
+      } else if (changed <= 15) {
+        stabEl.className = "inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800";
+        stabEl.textContent = "Cukup Stabil";
+      } else if (changed <= 20) {
+        stabEl.className = "inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+        stabEl.textContent = "Moderat";
+      } else {
+        stabEl.className = "inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+        stabEl.textContent = "Sensitif";
+      }
+
+      document.getElementById("sensNewTop1").textContent = sensSaw.rows.filter(r => r.rank === 1).map(r => `${r.alt.code} ${r.alt.product.split(" (")[0]}`).join(", ");
+
+      // E.1 Top 5 & Bottom 5
+      const sorted = [...saw.rows].sort((a, b) => a.rank - b.rank || b.vi - a.vi);
+      const top5 = sorted.slice(0, 5);
+      const bot5 = sorted.slice(-5);
+      document.getElementById("evalTopBottomBody").innerHTML = [
+        ...top5.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-2.5 py-2 font-bold text-blue-700 whitespace-nowrap">Top #${r.rank}</td>
+            <td class="px-2.5 py-2 font-medium text-slate-800">${esc(r.alt.code)} · ${esc(r.alt.bank)} — ${esc(r.alt.product)}</td>
+            <td class="px-2.5 py-2">${typeBadge(r.alt.type)}</td>
+            <td class="px-2.5 py-2 text-right font-bold">${fmtNum(r.vi, 4)}</td>
+          </tr>
+        `),
+        ...bot5.map(r => `
+          <tr class="bg-rose-50/50">
+            <td class="px-2.5 py-2 font-bold text-rose-700 whitespace-nowrap">Bawah #${r.rank}</td>
+            <td class="px-2.5 py-2 font-medium text-slate-800">${esc(r.alt.code)} · ${esc(r.alt.bank)} — ${esc(r.alt.product)}</td>
+            <td class="px-2.5 py-2">${typeBadge(r.alt.type)}</td>
+            <td class="px-2.5 py-2 text-right font-bold text-rose-700">${fmtNum(r.vi, 4)}</td>
+          </tr>
+        `)
+      ].join("");
+
+      // E.2 Criteria Contributions
+      const avgWR = CRITERIA.map((_, j) => saw.rows.reduce((acc, r) => acc + r.wr[j], 0) / saw.rows.length);
+      const totalAvgVi = avgWR.reduce((a, b) => a + b, 0);
+      document.getElementById("evalContribBody").innerHTML = CRITERIA.map((c, j) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2.5 py-2 text-left font-medium text-slate-800">${c.code} ${c.name}</td>
+          <td class="px-2.5 py-2">${fmtPct(ahp.weights[j])}</td>
+          <td class="px-2.5 py-2">${fmtNum(avgWR[j], 4)}</td>
+          <td class="px-2.5 py-2 font-bold text-blue-800">${fmtPct(totalAvgVi > 0 ? avgWR[j] / totalAvgVi : 0)}</td>
+        </tr>
+      `).join("") + `
+        <tr class="bg-slate-100 font-bold text-slate-900">
+          <td class="px-2.5 py-2 text-left">Total Rata-rata Vi</td>
+          <td class="px-2.5 py-2">100,00%</td>
+          <td class="px-2.5 py-2">${fmtNum(totalAvgVi, 4)}</td>
+          <td class="px-2.5 py-2">100,00%</td>
+        </tr>
+      `;
+
+      // Perbandingan Jenis Bank
+      document.getElementById("evalTypeBody").innerHTML = ["Digital", "Syariah", "Konvensional"].map(t => {
+        const sub = saw.rows.filter(r => r.alt.type === t);
+        const avg = sub.length ? sub.reduce((a, r) => a + r.vi, 0) / sub.length : 0;
+        const inTop5 = sub.filter(r => r.rank <= 5);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-2.5 py-2">${typeBadge(t)}</td>
+            <td class="px-2.5 py-2 text-center font-semibold">${sub.length}</td>
+            <td class="px-2.5 py-2 text-right font-bold text-slate-900">${fmtNum(avg, 4)}</td>
+            <td class="px-2.5 py-2 text-slate-600">${inTop5.length} produk ${inTop5.length ? `(${inTop5.map(x => x.alt.code).join(", ")})` : ""}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // E.4 Suitability Dynamic Narrative
+      const topNames = top5.slice(0, 3).map(r => `<strong>${esc(r.alt.bank)} ${esc(r.alt.product.split(" (")[0])}</strong>`).join(", ");
+      const maxCIdx = avgWR.indexOf(Math.max(...avgWR));
+      const s1Ch = countChanged(saw, computeSAW(computeSensitivityWeights(ahp.weights, 0, 0.25)));
+      const s2Ch = countChanged(saw, computeSAW(computeSensitivityWeights(ahp.weights, 3, 0.35)));
+      const s3Ch = countChanged(saw, computeSAW(computeSensitivityWeights(ahp.weights, 5, 0.35)));
+      document.getElementById("evalSuitabilityBox").innerHTML = `
+        <p><strong>1. Kesesuaian Rekomendasi:</strong> Peringkat teratas saat ini (${topNames}) sangat sesuai dengan kebutuhan mahasiswa karena menawarkan biaya administrasi Rp0, setoran awal &amp; saldo mengendap Rp0–Rp1.000, QRIS, kartu debit fisik, serta gratis transfer BI-FAST &ge;10x/bulan.</p>
+        <p><strong>2. Penggerak Utama Skor:</strong> Kriteria <strong>${CRITERIA[maxCIdx].code} (${CRITERIA[maxCIdx].name})</strong> memberikan porsi kontribusi terbesar (${fmtPct(avgWR[maxCIdx] / totalAvgVi)}) terhadap skor preferensi akhir di seluruh ${state.alternatives.length} alternatif.</p>
+        <p><strong>3. Stabilitas Sensitivitas:</strong> Skenario 1 (C1 = 0,25) mengubah <strong>${s1Ch}/${state.alternatives.length}</strong> peringkat (<em>Cukup Stabil</em>, Top #1 tetap A9 &amp; A18); Skenario 2 (C4 = 0,35) mengubah <strong>${s2Ch}/${state.alternatives.length}</strong> peringkat (<em>Sensitif</em>, Superbank A22 &amp; Krom Bank A25 naik ke #1); Skenario 3 (C6 = 0,35) mengubah <strong>${s3Ch}/${state.alternatives.length}</strong> peringkat (<em>Moderat</em>).</p>
+        <p><strong>4. Keterbatasan &amp; Tindak Lanjut:</strong> (1) Bobot AHP bawaan masih berasal dari responden simulasi <em>dummy</em> dan wajib diganti dengan data wawancara 5 mahasiswa asli beserta dokumentasi foto; (2) ketentuan kuota gratis transfer dan syarat bebas admin bersifat dinamis mengikuti kebijakan bank pasca Desember 2026.</p>
+      `;
+    }
+
+    function renderLaporanTab(ahp, saw) {
+      const sorted = [...saw.rows].sort((a, b) => a.rank - b.rank || b.vi - a.vi);
+      const t = sorted;
+      const last = t[t.length - 1];
+      const avgOf = (type) => {
+        const s = saw.rows.filter(r => r.alt.type === type);
+        return s.length ? s.reduce((a, r) => a + r.vi, 0) / s.length : 0;
+      };
+      const s1Ch = countChanged(saw, computeSAW(computeSensitivityWeights(ahp.weights, 0, 0.25)));
+      const s2Ch = countChanged(saw, computeSAW(computeSensitivityWeights(ahp.weights, 3, 0.35)));
+      const s3Ch = countChanged(saw, computeSAW(computeSensitivityWeights(ahp.weights, 5, 0.35)));
+      const modeText = ahp.activeRespCount > 1 ? `agregasi Geometric Mean ${ahp.activeRespCount} responden (Workbook Excel)` : `1 responden simulasi (Draf PDF — Resp. 1)`;
+
+      document.getElementById("laporanBab2Box").innerHTML = `
+        <p>Berdasarkan ${modeText}, diperoleh vektor bobot prioritas AHP: <strong>C1 = ${fmtNum(ahp.weights[0])} (${fmtPct(ahp.weights[0])})</strong>, <strong>C2 = ${fmtNum(ahp.weights[1])} (${fmtPct(ahp.weights[1])})</strong>, <strong>C3 = ${fmtNum(ahp.weights[2])} (${fmtPct(ahp.weights[2])})</strong>, <strong>C4 = ${fmtNum(ahp.weights[3])} (${fmtPct(ahp.weights[3])})</strong>, <strong>C5 = ${fmtNum(ahp.weights[4])} (${fmtPct(ahp.weights[4])})</strong>, dan <strong>C6 = ${fmtNum(ahp.weights[5])} (${fmtPct(ahp.weights[5])})</strong>.</p>
+        <p>Hasil uji konsistensi menghasilkan <strong>&lambda;max = ${fmtNum(ahp.lambdaMax)}</strong>, <strong>CI = ${fmtNum(ahp.ci)}</strong>, <strong>RI = 1,2400</strong>, dan <strong>CR = ${fmtNum(ahp.cr)}</strong> &rarr; dinyatakan <strong>${ahp.valid ? "KONSISTEN / VALID (&le; 0,10)" : "TIDAK KONSISTEN (&gt; 0,10)"}</strong>.</p>
+        <p>Pada pemeringkatan SAW, posisi puncak (#1 bersama) ditempati oleh <strong>${esc(t[0].alt.bank)} — ${esc(t[0].alt.product)} (${t[0].alt.code})</strong> dan <strong>${esc(t[1].alt.bank)} (${t[1].alt.code})</strong> dengan nilai preferensi <strong>Vi = ${fmtNum(t[0].vi)}</strong>, sedangkan peringkat terendah (#${last.rank}) ditempati <strong>${esc(last.alt.bank)} — ${esc(last.alt.product)} (${last.alt.code})</strong> dengan <strong>Vi = ${fmtNum(last.vi)}</strong>.</p>
+      `;
+
+      document.getElementById("laporanBab4Box").innerHTML = `
+        <p>Secara kategori kelembagaan, <strong>Bank Digital</strong> unggul dengan rata-rata <strong>Vi = ${fmtNum(avgOf("Digital"))}</strong>, diikuti <strong>Bank Syariah (${fmtNum(avgOf("Syariah"))})</strong>, dan <strong>Bank Konvensional (${fmtNum(avgOf("Konvensional"))})</strong>. Tiga besar peringkat saat ini adalah <strong>#${t[0].rank} ${esc(t[0].alt.code)} (${fmtNum(t[0].vi)})</strong>, <strong>#${t[1].rank} ${esc(t[1].alt.code)} (${fmtNum(t[1].vi)})</strong>, dan <strong>#${t[2].rank} ${esc(t[2].alt.code)} ${esc(t[2].alt.product)} (${fmtNum(t[2].vi)})</strong>.</p>
+        <p>Pengujian sensitivitas menunjukkan <strong>${s1Ch}/${state.alternatives.length}</strong> peringkat berubah saat C1 diturunkan ke 0,25 (Skenario 1), <strong>${s2Ch}/${state.alternatives.length}</strong> berubah saat C4 dinaikkan ke 0,35 (Skenario 2), dan <strong>${s3Ch}/${state.alternatives.length}</strong> berubah saat C6 dinaikkan ke 0,35 (Skenario 3).</p>
+      `;
+
+      document.getElementById("laporanKesimpulanList").innerHTML = `
+        <li>Integrasi metode AHP dan SAW berhasil diimplementasikan secara terstruktur dalam MS Excel maupun aplikasi web SPK untuk mengevaluasi <strong>${state.alternatives.length} alternatif produk tabungan bank</strong> berdasarkan 6 kriteria resmi RIPLAY.</li>
+        <li>Pada pembobotan AHP (${modeText}), kriteria tertinggi adalah <strong>Biaya Admin Bulanan (C1, ${fmtPct(ahp.weights[0])})</strong>, diikuti <strong>Biaya Transfer Antarbank (C5, ${fmtPct(ahp.weights[4])})</strong> dan <strong>Fitur &amp; Aksesibilitas (C6, ${fmtPct(ahp.weights[5])})</strong>, dengan <strong>CR = ${fmtNum(ahp.cr)}</strong> (${ahp.valid ? "konsisten dan sah digunakan" : "perlu direvisi"}).</li>
+        <li>Hasil pemeringkatan SAW menempatkan <strong>${esc(t[0].alt.product)} (${t[0].alt.code})</strong> dan <strong>${esc(t[1].alt.bank)} (${t[1].alt.code})</strong> di peringkat tertinggi (<strong>Vi = ${fmtNum(t[0].vi)}</strong>), diikuti <strong>${esc(t[2].alt.product)} (${t[2].alt.code}, Vi = ${fmtNum(t[2].vi)})</strong>, <strong>${esc(t[3].alt.bank)} (${t[3].alt.code})</strong>, dan <strong>${esc(t[4].alt.bank)} (${t[4].alt.code})</strong>, sedangkan <strong>${esc(last.alt.product)} (${last.alt.code})</strong> berada di peringkat terendah (<strong>Vi = ${fmtNum(last.vi)}</strong>).</li>
+        <li>Secara kategori, Bank Digital unggul signifikan (rata-rata Vi = ${fmtNum(avgOf("Digital"))}), diikuti Bank Syariah (${fmtNum(avgOf("Syariah"))}) dan Bank Konvensional (${fmtNum(avgOf("Konvensional"))}). Model cukup stabil terhadap perubahan C1 (${s1Ch} perubahan) dan moderat terhadap C6 (${s3Ch} perubahan), namun sensitif terhadap kenaikan bobot C4 (${s2Ch} perubahan).</li>
+      `;
+    }
+
+    // ==================== NAVIGATION & EVENT LISTENERS ====================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById(`view-${tabId}`).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabId));
+      document.getElementById("mobileNav").classList.add("hidden");
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openAltModal(idx = -1) {
+      document.getElementById("editAltIndex").value = String(idx);
+      if (idx >= 0) {
+        const alt = state.alternatives[idx];
+        document.getElementById("altModalTitle").textContent = `Edit Alternatif ${alt.code}`;
+        document.getElementById("fCode").value = alt.code;
+        document.getElementById("fType").value = alt.type;
+        document.getElementById("fBank").value = alt.bank;
+        document.getElementById("fProduct").value = alt.product;
+        document.getElementById("fC1").value = alt.c1;
+        document.getElementById("fC2").value = alt.c2;
+        document.getElementById("fC3").value = alt.c3;
+        document.getElementById("fC4").value = alt.c4;
+        document.getElementById("fC5").value = alt.c5;
+        document.getElementById("fC6").value = alt.c6;
+        document.getElementById("fSource").value = alt.source || "";
+      } else {
+        document.getElementById("altModalTitle").textContent = "Tambah Alternatif Produk Tabungan";
+        document.getElementById("fCode").value = `A${state.alternatives.length + 1}`;
+        document.getElementById("fType").value = "Digital";
+        document.getElementById("fBank").value = "";
+        document.getElementById("fProduct").value = "";
+        document.getElementById("fC1").value = 0;
+        document.getElementById("fC2").value = 0;
+        document.getElementById("fC3").value = 0;
+        document.getElementById("fC4").value = 0;
+        document.getElementById("fC5").value = 1;
+        document.getElementById("fC6").value = 4;
+        document.getElementById("fSource").value = "";
+      }
+      document.getElementById("altModal").classList.remove("hidden");
+    }
+
+    function closeAltModal() {
+      document.getElementById("altModal").classList.add("hidden");
+    }
+
+    function exportSawCsv() {
+      const ahp = computeAHP();
+      const saw = computeSAW(ahp.weights);
+      const sorted = [...saw.rows].sort((a, b) => a.rank - b.rank || b.vi - a.vi);
+      const header = "Rank,Kode,Jenis,Bank,Produk,W1xR1,W2xR2,W3xR3,W4xR4,W5xR5,W6xR6,Nilai_Vi,Sumber_RIPLAY\n";
+      const body = sorted.map(r =>
+        `${r.rank},${r.alt.code},"${r.alt.type}","${r.alt.bank}","${r.alt.product}",${r.wr.map(v => v.toFixed(6)).join(",")},${r.vi.toFixed(6)},"${(r.alt.source || "").replace(/"/g, '""')}"`
+      ).join("\n");
+      const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Hasil_Peringkat_SAW_Bank_Mahasiswa.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File CSV peringkat SAW berhasil diunduh.", "success");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+      document.addEventListener("click", (e) => {
+        const j = e.target.closest("[data-jump]");
+        if (j) switchTab(j.dataset.jump);
+      });
+      document.getElementById("goToAhpBannerBtn").addEventListener("click", () => switchTab("ahp"));
+      document.getElementById("toggleDatasetBtn").addEventListener("click", () => {
+        const ahp = computeAHP();
+        if (ahp.activeRespCount > 1) {
+          state.respondents = EXCEL_5_RESP.map(r => [r[0], "", "", "", ""]);
+          showToast("Beralih ke 1 Responden (Draf PDF — CR 0,0070).");
+        } else {
+          state.respondents = EXCEL_5_RESP.map(r => [...r]);
+          showToast("Beralih ke 5 Responden (Workbook Excel — CR 0,0075).", "success");
+        }
+        state.sensMode = "baseline";
+        persist();
+        renderAll();
+      });
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => document.getElementById("mobileNav").classList.toggle("hidden"));
+      document.getElementById("printReportBtn").addEventListener("click", () => window.print());
+
+      // Data tab controls
+      document.getElementById("searchAltInput").addEventListener("input", () => renderDataTab(computeAHP()));
+      document.getElementById("filterTypeSelect").addEventListener("change", () => renderDataTab(computeAHP()));
+      document.getElementById("addAltBtn").addEventListener("click", () => openAltModal(-1));
+      document.getElementById("resetAltBtn").addEventListener("click", () => {
+        state.alternatives = JSON.parse(JSON.stringify(DEFAULT_ALTERNATIVES));
+        persist();
+        renderAll();
+        showToast("Data 30 alternatif RIPLAY dikembalikan ke default.", "success");
+      });
+      document.getElementById("altTableBody").addEventListener("click", (e) => {
+        const editBtn = e.target.closest("[data-edit-alt]");
+        if (editBtn) return openAltModal(Number(editBtn.dataset.editAlt));
+        const delBtn = e.target.closest("[data-del-alt]");
+        if (delBtn && state.alternatives.length > 2) {
+          const idx = Number(delBtn.dataset.delAlt);
+          const item = state.alternatives[idx];
+          if (confirm(`Hapus ${item.code} — ${item.bank} (${item.product})?`)) {
+            state.alternatives.splice(idx, 1);
+            persist();
+            renderAll();
+            showToast(`${item.code} dihapus.`);
+          }
+        }
+      });
+
+      // Modal controls
+      document.getElementById("closeAltModalBtn").addEventListener("click", closeAltModal);
+      document.getElementById("cancelAltModalBtn").addEventListener("click", closeAltModal);
+      document.getElementById("altForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const idx = Number(document.getElementById("editAltIndex").value);
+        const item = {
+          code: document.getElementById("fCode").value.trim(),
+          type: document.getElementById("fType").value,
+          bank: document.getElementById("fBank").value.trim(),
+          product: document.getElementById("fProduct").value.trim(),
+          c1: Number(document.getElementById("fC1").value),
+          c2: Number(document.getElementById("fC2").value),
+          c3: Number(document.getElementById("fC3").value),
+          c4: Number(document.getElementById("fC4").value),
+          c5: Number(document.getElementById("fC5").value),
+          c6: Number(document.getElementById("fC6").value),
+          source: document.getElementById("fSource").value.trim()
+        };
+        if (idx >= 0) state.alternatives[idx] = item;
+        else state.alternatives.push(item);
+        persist();
+        closeAltModal();
+        renderAll();
+        showToast(`Alternatif ${item.code} (${item.bank}) disimpan & SAW diperbarui.`, "success");
+      });
+
+      // AHP tab
+      document.getElementById("ahpInputBody").addEventListener("change", (e) => {
+        const sel = e.target.closest(".ahp-select");
+        if (!sel) return;
+        state.respondents[Number(sel.dataset.pair)][Number(sel.dataset.resp)] = sel.value === "" ? "" : Number(sel.value);
+        state.sensMode = "baseline";
+        persist();
+        renderAll();
+      });
+      document.getElementById("respLogBody").addEventListener("input", (e) => {
+        const inp = e.target.closest("[data-rlog]");
+        if (!inp) return;
+        state.respLog[Number(inp.dataset.rlog)][inp.dataset.field] = inp.value;
+        persist();
+      });
+      document.getElementById("loadExcelAhpBtn").addEventListener("click", () => {
+        state.respondents = EXCEL_5_RESP.map(r => [...r]);
+        state.respLog = JSON.parse(JSON.stringify(DEFAULT_RESP_LOG));
+        state.sensMode = "baseline";
+        persist();
+        renderAll();
+        showToast("Input AHP dimuat dari Excel (5 Responden — CR 0,0075).", "success");
+      });
+      document.getElementById("resetAhpBtn").addEventListener("click", () => {
+        state.respondents = EXCEL_5_RESP.map(r => [r[0], "", "", "", ""]);
+        state.sensMode = "baseline";
+        persist();
+        renderAll();
+        showToast("Input AHP diubah ke Draf PDF (Resp. 1 — CR 0,0070).");
+      });
+
+      // SAW subtabs & export
+      document.querySelectorAll("[data-saw-stage]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeSawStage = btn.dataset.sawStage;
+          document.querySelectorAll(".saw-stage").forEach(el => el.classList.add("hidden"));
+          document.getElementById(`saw-stage-${state.activeSawStage}`).classList.remove("hidden");
+          document.querySelectorAll("[data-saw-stage]").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+      document.getElementById("sawFilterType").addEventListener("change", () => renderSawTab(computeSAW(computeAHP().weights)));
+      document.getElementById("exportCsvBtn").addEventListener("click", exportSawCsv);
+
+      // Sensitivity controls
+      document.getElementById("sensCriterionSelect").addEventListener("change", (e) => {
+        state.sensTargetIdx = Number(e.target.value);
+        state.sensWeight = computeAHP().weights[state.sensTargetIdx];
+        state.sensMode = "custom";
+        renderSensitivityOnly();
+      });
+      document.getElementById("sensWeightSlider").addEventListener("input", (e) => {
+        state.sensWeight = Number(e.target.value);
+        state.sensMode = "custom";
+        renderSensitivityOnly();
+      });
+      document.querySelectorAll(".sens-preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = btn.dataset.preset;
+          if (p === "baseline") {
+            state.sensMode = "baseline";
+            state.sensTargetIdx = 0;
+            state.sensWeight = computeAHP().weights[0];
+          } else if (p === "s1") {
+            state.sensMode = "custom"; state.sensTargetIdx = 0; state.sensWeight = 0.25;
+          } else if (p === "s2") {
+            state.sensMode = "custom"; state.sensTargetIdx = 3; state.sensWeight = 0.35;
+          } else if (p === "s3") {
+            state.sensMode = "custom"; state.sensTargetIdx = 5; state.sensWeight = 0.35;
+          }
+          renderSensitivityOnly();
+        });
+      });
+
+      renderAll();
+    });
+  </script>
 </body>
 </html>
