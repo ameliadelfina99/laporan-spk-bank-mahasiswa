@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan SPK Pemilihan Bank Terbaik bagi Mahasiswa (AHP &amp; SAW) — UPN “Veteran” Jawa Timur</title>
+  <meta name="description" content="Laporan berbasis website dan aplikasi Sistem Pendukung Keputusan Pemilihan Bank Terbaik bagi Mahasiswa menggunakan metode AHP dan SAW (30 produk tabungan RIPLAY)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Mobile Top Header -->
+  <header class="mobile-header no-print">
+    <div class="mobile-brand">
+      <button class="icon-btn" id="btn-open-sidebar" aria-label="Buka Daftar Isi"></button>
+      <span id="mobile-crest"></span>
+      <span class="mobile-brand-title">Laporan SPK Bank Mahasiswa</span>
+    </div>
+    <button class="btn btn-sm" id="btn-mobile-print" title="Cetak / Simpan PDF"></button>
+  </header>
+
+  <div class="sidebar-backdrop no-print" id="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar no-print" id="sidebar" aria-label="Navigasi Laporan">
+      <div class="sidebar-header">
+        <div class="brand-lockup">
+          <div id="sidebar-crest"></div>
+          <div class="brand-text">
+            <h1>SPK Bank Mahasiswa</h1>
+            <span>AHP &amp; SAW · UPN Jatim 2026</span>
+          </div>
+        </div>
+        <button class="icon-btn sidebar-close" id="btn-close-sidebar" aria-label="Tutup Menu"></button>
+      </div>
+
+      <!-- Mode Switcher: Excel (5 Resp) vs PDF Draft (1 Resp) -->
+      <div class="sidebar-mode">
+        <div class="mode-label">
+          <span>Sumber Bobot AHP</span>
+          <span id="sidebar-cr-badge" class="badge badge-emerald">CR Valid</span>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Pilih Mode Dataset AHP">
+          <button type="button" id="mode-excel" class="active" role="tab" aria-selected="true">Excel (5 Resp.)</button>
+          <button type="button" id="mode-pdf" role="tab" aria-selected="false">Draf PDF (1 Resp.)</button>
+        </div>
+        <p class="mode-hint" id="mode-hint">Menggunakan Geometric Mean 5 responden dari workbook Excel (CR = 0,0075).</p>
+        <div class="dirty-bar" id="dirty-bar">
+          <span>Data diubah lokal</span>
+          <button type="button" id="btn-reset-all"></button>
+        </div>
+      </div>
+
+      <!-- Table of Contents -->
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-group">
+          <a href="#sampul" class="nav-link active" data-section="sampul"><span class="ico-book"></span> Halaman Sampul</a>
+        </div>
+        <div class="nav-group">
+          <a href="#bab-1" class="nav-link" data-section="bab-1"><span class="ico-layers"></span> 1. Studi Kasus &amp; Data</a>
+          <a href="#sec-1-1" class="nav-sub" data-section="sec-1-1">1.1 Profil &amp; Permasalahan</a>
+          <a href="#sec-1-2" class="nav-sub" data-section="sec-1-2">1.2 Kriteria &amp; Skala (1–5)</a>
+          <a href="#sec-1-3" class="nav-sub" data-section="sec-1-3">1.3 Data 30 RIPLAY Resmi</a>
+        </div>
+        <div class="nav-group">
+          <a href="#bab-2" class="nav-link" data-section="bab-2"><span class="ico-calc"></span> 2. Perhitungan AHP &amp; SAW</a>
+          <a href="#sec-2-1" class="nav-sub" data-section="sec-2-1">2.1 Wawancara AHP</a>
+          <a href="#sec-2-2" class="nav-sub" data-section="sec-2-2">2.2 Matriks &amp; Uji Konsistensi</a>
+          <a href="#sec-2-3" class="nav-sub" data-section="sec-2-3">2.3–2.5 Tahapan SAW (X, R, W×R)</a>
+        </div>
+        <div class="nav-group">
+          <a href="#bab-3" class="nav-link" data-section="bab-3"><span class="ico-layout"></span> 3. Aplikasi Web SPK</a>
+          <a href="#sec-3-1" class="nav-sub" data-section="sec-3-1">3.1 Arsitektur &amp; Fitur</a>
+          <a href="#sec-3-2" class="nav-sub" data-section="sec-3-2">3.2 Dokumentasi Antarmuka</a>
+        </div>
+        <div class="nav-group">
+          <a href="#bab-4" class="nav-link" data-section="bab-4"><span class="ico-chart"></span> 4. Evaluasi Keputusan</a>
+          <a href="#sec-4-1" class="nav-sub" data-section="sec-4-1">4.1 Pemeringkatan (E.1)</a>
+          <a href="#sec-4-2" class="nav-sub" data-section="sec-4-2">4.2 Kontribusi &amp; Kategori (E.2)</a>
+          <a href="#sec-4-3" class="nav-sub" data-section="sec-4-3">4.3 Sensitivitas &amp; Simulator (E.3)</a>
+          <a href="#sec-4-4" class="nav-sub" data-section="sec-4-4">4.4 Kesesuaian &amp; Batasan (E.4)</a>
+        </div>
+        <div class="nav-group">
+          <a href="#bab-5" class="nav-link" data-section="bab-5"><span class="ico-check"></span> 5. Kesimpulan &amp; Saran</a>
+        </div>
+        <div class="nav-group">
+          <a href="#pustaka" class="nav-link" data-section="pustaka"><span class="ico-file"></span> Daftar Pustaka</a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-print"></button>
+        <button type="button" class="btn btn-sm" id="btn-export-all"></button>
+      </div>
+    </aside>
+
+    <!-- Main Report Document -->
+    <main class="main-content">
+      <div class="report-container">
+
+        <!-- ==================== HALAMAN SAMPUL ==================== -->
+        <section id="sampul">
+          <div class="cover-sheet">
+            <div class="cover-eyebrow">Laporan Akhir · Mata Kuliah Sistem Pendukung Keputusan</div>
+            <h1 class="cover-title">Sistem Pendukung Keputusan Pemilihan Bank Terbaik bagi Mahasiswa</h1>
+            <p class="cover-subtitle">Menggunakan Metode Analytical Hierarchy Process (AHP) dan Simple Additive Weighting (SAW)</p>
+            <div class="cover-crest" id="cover-crest"></div>
+            <p class="cover-lecturer">Dosen Pengampu: <strong>Reisa Permatasari, S.T, M.Kom</strong></p>
+
+            <div class="authors-label">Disusun Oleh</div>
+            <div class="authors-grid">
+              <div class="author-card">
+                <div class="name">Ishna Shetia Shahadatina</div>
+                <div class="npm">23082010204</div>
+              </div>
+              <div class="author-card">
+                <div class="name">Amelia Delfina Putri</div>
+                <div class="npm">23082010215</div>
+              </div>
+              <div class="author-card">
+                <div class="name">Adeline Angelique</div>
+                <div class="npm">23082010229</div>
+              </div>
+            </div>
+
+            <div class="cover-institution">
+              Program Studi Sistem Informasi<br />
+              Fakultas Ilmu Komputer<br />
+              Universitas Pembangunan Nasional “Veteran” Jawa Timur<br />
+              <span class="year">2026</span>
+            </div>
+          </div>
+
+          <!-- Executive KPI Strip -->
+          <div class="kpi-grid" id="kpi-grid"></div>
+
+          <!-- Quick TOC -->
+          <div class="toc-grid no-print">
+            <a href="#bab-1" class="toc-item"><span><span class="idx">01</span>Studi Kasus &amp; 30 RIPLAY</span><span class="ico-arrow"></span></a>
+            <a href="#bab-2" class="toc-item"><span><span class="idx">02</span>Perhitungan AHP &amp; SAW</span><span class="ico-arrow"></span></a>
+            <a href="#bab-3" class="toc-item"><span><span class="idx">03</span>Aplikasi Web SPK</span><span class="ico-arrow"></span></a>
+            <a href="#bab-4" class="toc-item"><span><span class="idx">04</span>Evaluasi &amp; Sensitivitas</span><span class="ico-arrow"></span></a>
+            <a href="#bab-5" class="toc-item"><span><span class="idx">05</span>Kesimpulan &amp; Saran</span><span class="ico-arrow"></span></a>
+            <a href="#pustaka" class="toc-item"><span><span class="idx">06</span>Daftar Pustaka</span><span class="ico-arrow"></span></a>
+          </div>
+        </section>
+
+        <!-- ==================== BAB 1 ==================== -->
+        <section id="bab-1" class="chapter">
+          <div class="chapter-header">
+            <div>
+              <span class="chapter-num">Bab 1</span>
+              <h2 class="chapter-title">Deskripsi dan Penjelasan Lengkap Studi Kasus</h2>
+            </div>
+            <span class="badge badge-slate">Periode Data: Desember 2026</span>
+          </div>
+
+          <!-- 1.1 -->
+          <div id="sec-1-1" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">1.1</span> Profil Singkat, Permasalahan, dan Tujuan</h3>
+            <div class="card prose">
+              <p>Mahasiswa perguruan tinggi merupakan kelompok nasabah usia produktif dengan karakteristik finansial yang unik. Sebagian besar mahasiswa bergantung pada kiriman bulanan orang tua, beasiswa, atau penghasilan paruh waktu dengan nominal saldo rata-rata yang moderat, namun memiliki frekuensi transaksi non-tunai yang tinggi untuk pembayaran Uang Kuliah Tunggal (UKT), biaya kos, pembelian buku, transaksi harian berbasis <em>Quick Response Code Indonesian Standard</em> (QRIS), hingga transfer antarbank dan pengisian ulang dompet digital (<em>e-wallet</em>).</p>
+              <p>Di pasar perbankan Indonesia saat ini, mahasiswa dihadapkan pada puluhan pilihan produk tabungan yang tersebar ke dalam tiga kategori besar, yaitu bank konvensional, bank syariah, dan bank digital. Keberagaman produk tersebut menimbulkan permasalahan pengambilan keputusan yang bersifat multi-kriteria (<em>Multi-Attribute Decision Making</em> / MADM) karena tidak ada satu pun produk yang unggul mutlak di seluruh aspek:</p>
+
+              <div class="grid-3 mt-md mb-md" id="pillar-grid"></div>
+
+              <p>Pemilihan rekening tabungan yang dilakukan secara subjektif tanpa perhitungan terstruktur berisiko menimbulkan beban biaya tersembunyi (<em>hidden cost</em>) seperti potongan administrasi bulanan dan akumulasi biaya transfer antarbank yang menggerus uang saku mahasiswa. Oleh karena itu, penelitian ini merancang dan mengimplementasikan Sistem Pendukung Keputusan (SPK) yang mengintegrasikan metode <em>Analytical Hierarchy Process</em> (AHP) untuk menentukan bobot prioritas kriteria berdasarkan preferensi nyata mahasiswa dan <em>Simple Additive Weighting</em> (SAW) untuk melakukan pemeringkatan objektif terhadap 30 alternatif produk tabungan berdasarkan data resmi Ringkasan Informasi Produk dan Layanan (RIPLAY).</p>
+
+              <div class="grid-2 mt-md">
+                <div class="card" style="background:var(--surface-alt);padding:1.05rem 1.2rem;">
+                  <h4 style="font-size:0.88rem;color:var(--navy-900);margin-bottom:0.55rem;">Rumusan Masalah</h4>
+                  <ol style="font-size:0.82rem;margin:0;padding-left:1.2rem;">
+                    <li>Bagaimana menentukan bobot prioritas kriteria pemilihan produk tabungan mahasiswa secara konsisten menggunakan metode AHP dengan syarat CR &le; 0,10?</li>
+                    <li>Bagaimana memeringkat 30 alternatif produk tabungan bank konvensional, syariah, dan digital menggunakan metode SAW berdasarkan dokumen resmi RIPLAY?</li>
+                    <li>Bagaimana stabilitas rekomendasi keputusan ketika bobot kriteria diuji melalui analisis sensitivitas?</li>
+                  </ol>
+                </div>
+                <div class="card" style="background:var(--surface-alt);padding:1.05rem 1.2rem;">
+                  <h4 style="font-size:0.88rem;color:var(--navy-900);margin-bottom:0.55rem;">Tujuan Penelitian</h4>
+                  <p style="font-size:0.82rem;margin:0;">Menghasilkan model matematis dan aplikasi web SPK yang transparan, otomatis, dan dapat diverifikasi secara langkah demi langkah, sehingga mampu merekomendasikan produk tabungan paling optimal bagi mahasiswa sekaligus memenuhi seluruh rubrik evaluasi UAS Sistem Pendukung Keputusan.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1.2 -->
+          <div id="sec-1-2" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">1.2</span> Data Kriteria, Jenis Atribut, dan Skala Penilaian</h3>
+            <p class="text-muted" style="font-size:0.88rem;">Studi kasus ini menetapkan <strong>6 kriteria evaluasi (C1–C6)</strong> yang seluruhnya memiliki dasar data terukur pada dokumen RIPLAY masing-masing bank (sheet <span class="mono">1_Panduan_Kriteria</span>).</p>
+
+            <div class="table-wrap mb-md">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Nama Kriteria</th>
+                    <th>Atribut</th>
+                    <th>Satuan RIPLAY</th>
+                    <th>Definisi Operasional &amp; Rasionalitas</th>
+                    <th class="text-right">Bobot AHP</th>
+                    <th class="text-right">Persentase</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-criteria"></tbody>
+                <tfoot id="tbl-criteria-foot"></tfoot>
+              </table>
+            </div>
+
+            <div class="callout mb-md">
+              <span class="ico-alert-info"></span>
+              <div><strong>Alasan Konversi ke Skala Ordinal 1–5:</strong> Karena banyak bank digital dan syariah menerapkan tarif <strong>Rp0</strong> untuk biaya administrasi (C1), setoran awal (C2), dan saldo minimum (C3), normalisasi langsung pada data mentah Rupiah akan menyebabkan galat pembagian nol (<span class="mono">0 / 0</span> atau <span class="mono">min / 0</span>). Oleh karena itu, seluruh data mentah RIPLAY dikonversi secara deterministik ke skala ordinal 1–5 sebelum masuk ke Matriks Keputusan (X) SAW.</div>
+            </div>
+
+            <div class="table-wrap mb-md">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Kriteria (Atribut)</th>
+                    <th>Skala 1</th>
+                    <th>Skala 2</th>
+                    <th>Skala 3</th>
+                    <th>Skala 4</th>
+                    <th>Skala 5</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-scales"></tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div class="card" style="padding:1.05rem 1.2rem;">
+                <h4 class="card-title mb-sm">Referensi Skala Saaty (1–9) AHP</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Nilai</th>
+                        <th>Tingkat Kepentingan</th>
+                        <th>Keterangan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbl-saaty"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card" style="padding:1.05rem 1.2rem;">
+                <h4 class="card-title mb-sm">Tabel Random Index (RI) Saaty</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th class="text-center">Jumlah Kriteria (n)</th>
+                        <th class="text-right">Random Index (RI)</th>
+                        <th>Keterangan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbl-ri"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1.3 -->
+          <div id="sec-1-3" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">1.3</span> Data Alternatif Produk Tabungan (Sumber RIPLAY Resmi) <span class="badge badge-navy" id="riplay-count-badge">30 / 30</span></h3>
+            <p class="text-muted" id="riplay-intro" style="font-size:0.88rem;"></p>
+
+            <div class="table-toolbar">
+              <div class="search-box">
+                <span class="ico-search"></span>
+                <input type="text" id="riplay-search" placeholder="Cari kode, nama bank, produk, atau sumber..." aria-label="Cari produk bank" />
+              </div>
+              <div class="filter-pills" id="riplay-filters"></div>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-add-bank"></button>
+                <button type="button" class="btn btn-sm" id="btn-csv-riplay"></button>
+              </div>
+            </div>
+
+            <div class="table-wrap tall">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Jenis</th>
+                    <th>Bank &amp; Produk Tabungan</th>
+                    <th class="text-right">C1 Admin</th>
+                    <th class="text-right">C2 Setoran</th>
+                    <th class="text-right">C3 Saldo Min</th>
+                    <th class="text-right">C4 Bunga</th>
+                    <th class="text-center">C5</th>
+                    <th class="text-center">C6</th>
+                    <th>Sumber RIPLAY Resmi</th>
+                    <th class="text-center no-print">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-riplay"></tbody>
+              </table>
+            </div>
+            <p class="text-subtle mt-sm" style="font-size:0.75rem;">Tip: Klik baris mana pun untuk melihat detail lengkap RIPLAY, konversi skala, skor normalisasi, dan komposisi kontribusi kriteria.</p>
+          </div>
+        </section>
+
+        <!-- ==================== BAB 2 ==================== -->
+        <section id="bab-2" class="chapter">
+          <div class="chapter-header">
+            <div>
+              <span class="chapter-num">Bab 2</span>
+              <h2 class="chapter-title">Hasil Perhitungan AHP dan SAW (MS Excel &amp; Otomatis)</h2>
+            </div>
+            <span class="badge badge-blue" id="bab2-mode-badge">Mode: Excel (5 Responden)</span>
+          </div>
+
+          <div class="callout callout-amber mb-md" id="ahp-mode-callout"></div>
+
+          <!-- 2.1 -->
+          <div id="sec-2-1" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">2.1</span> Hasil Wawancara Perbandingan Berpasangan (AHP)</h3>
+            <p class="text-muted" style="font-size:0.86rem;">Penilaian preferensi kriteria dilakukan terhadap 15 pasangan kombinasi dari 6 kriteria (<span class="mono">n(n&minus;1)/2 = 15</span> pasangan) pada sheet <span class="mono">2_Wawancara_AHP</span>. Anda dapat mengubah nilai responden pada sel kuning muda; <strong>Geometric Mean</strong>, bobot prioritas, CR, dan seluruh peringkat SAW akan otomatis diperbarui secara <em>real-time</em>.</p>
+
+            <div class="table-wrap mb-md">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="text-center">No</th>
+                    <th>Kriteria A</th>
+                    <th class="text-center">vs</th>
+                    <th>Kriteria B</th>
+                    <th class="text-center">Resp. 1</th>
+                    <th class="text-center">Resp. 2</th>
+                    <th class="text-center">Resp. 3</th>
+                    <th class="text-center">Resp. 4</th>
+                    <th class="text-center">Resp. 5</th>
+                    <th class="text-right">GeoMean</th>
+                    <th>Interpretasi Singkat</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-ahp-pairs"></tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title">Log Identitas Narasumber Wawancara &amp; Dokumentasi Foto</h4>
+                  <p class="card-desc">Sesuai sheet <span class="mono">2_Wawancara_AHP</span> (Syarat Wajib Poin F.7 UAS). Ganti entri dummy dengan data responden mahasiswa asli sebelum finalisasi.</p>
+                </div>
+                <span class="badge badge-amber">Editable</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Nama Mahasiswa / Narasumber</th>
+                      <th>Program Studi / Angkatan</th>
+                      <th>Tanggal</th>
+                      <th>Bank Saat Ini</th>
+                      <th>Status Foto &amp; Lampiran</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbl-respondents"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.2 -->
+          <div id="sec-2-2" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">2.2</span> Matriks Perbandingan Berpasangan, Bobot Prioritas, dan Uji Konsistensi</h3>
+
+            <div class="card mb-md">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title">1. Matriks Perbandingan Berpasangan (Pairwise Comparison A)</h4>
+                  <p class="card-desc">Segitiga atas diisi nilai agregasi Geometric Mean; segitiga bawah merupakan kebalikannya (<span class="mono">a_ji = 1 / a_ij</span>).</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Kriteria</th>
+                      <th class="text-right">C1</th>
+                      <th class="text-right">C2</th>
+                      <th class="text-right">C3</th>
+                      <th class="text-right">C4</th>
+                      <th class="text-right">C5</th>
+                      <th class="text-right">C6</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbl-ahp-matrix"></tbody>
+                  <tfoot id="tbl-ahp-matrix-foot"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <div class="card mb-md">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title">2. Matriks Normalisasi AHP &amp; Vektor Bobot Prioritas (W)</h4>
+                  <p class="card-desc">Setiap sel dibagi jumlah kolomnya masing-masing; rata-rata tiap baris menghasilkan bobot prioritas <span class="mono">W</span>.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th class="text-right">C1</th>
+                      <th class="text-right">C2</th>
+                      <th class="text-right">C3</th>
+                      <th class="text-right">C4</th>
+                      <th class="text-right">C5</th>
+                      <th class="text-right">C6</th>
+                      <th class="text-right">Jumlah Baris</th>
+                      <th class="text-right">Bobot (W)</th>
+                      <th class="text-center">Rank</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbl-ahp-norm"></tbody>
+                  <tfoot id="tbl-ahp-norm-foot"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <div class="card mb-md">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title" id="chart-ahp-title">Distribusi Bobot Prioritas 6 Kriteria (AHP)</h4>
+                  <p class="card-desc">Arahkan kursor pada batang untuk melihat nilai bobot desimal dan peringkat kriteria.</p>
+                </div>
+              </div>
+              <div class="chart-box" id="chart-ahp-weights"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <h4 class="card-title mb-sm">3a. Vektor Perkalian A &times; W dan Rasio Eigen (&lambda;i)</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Kode</th>
+                        <th>Kriteria</th>
+                        <th class="text-right">Bobot (W)</th>
+                        <th class="text-right">A &times; W</th>
+                        <th class="text-right">&lambda;i = (A&times;W)/W</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbl-ahp-eigen"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card">
+                <h4 class="card-title mb-sm">3b. Parameter Pengujian Konsistensi AHP</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Parameter</th>
+                        <th>Rumus</th>
+                        <th class="text-right">Nilai</th>
+                        <th>Interpretasi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbl-ahp-cr"></tbody>
+                  </table>
+                </div>
+                <div class="mt-sm" id="cr-status-callout"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.3 - 2.5 SAW -->
+          <div id="sec-2-3" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">2.3–2.5</span> Tahapan Perhitungan SAW dan Peringkat 30 Alternatif</h3>
+            <p class="text-muted" style="font-size:0.86rem;">Seluruh tahapan SAW pada sheet <span class="mono">5_Perhitungan_SAW</span> ditampilkan secara transparan: <strong>Tahap 1</strong> (Matriks Keputusan X), <strong>Tahap 2</strong> (Matriks Normalisasi R), dan <strong>Tahap 3</strong> (Matriks Terbobot W&times;R, Nilai Preferensi Vi, serta Peringkat Akhir).</p>
+
+            <div class="table-toolbar">
+              <div class="tabs" role="tablist" aria-label="Tahapan SAW">
+                <button type="button" class="tab-btn active" data-saw-tab="stage3" role="tab">Tahap 3: W&times;R &amp; Peringkat</button>
+                <button type="button" class="tab-btn" data-saw-tab="stage1" role="tab">Tahap 1: Matriks X (1–5)</button>
+                <button type="button" class="tab-btn" data-saw-tab="stage2" role="tab">Tahap 2: Matriks R</button>
+              </div>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="btn btn-sm" id="btn-saw-sort">Urut: Peringkat (#1–#30)</button>
+                <button type="button" class="btn btn-sm" id="btn-csv-saw"></button>
+              </div>
+            </div>
+
+            <!-- Stage 3 (Default visible for immediate decision insight) -->
+            <div class="tab-panel active" id="panel-stage3">
+              <div class="print-only-heading">2.5 Tahap 3 SAW — Matriks Terbobot (W &times; R), Nilai Preferensi (Vi), dan Peringkat Akhir</div>
+              <div class="formula-box mb-sm" id="saw-weights-strip"></div>
+              <div class="table-wrap tall">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="text-center">Rank</th>
+                      <th>Kode</th>
+                      <th>Jenis</th>
+                      <th>Nama Produk Tabungan</th>
+                      <th class="text-right">W1&times;R1</th>
+                      <th class="text-right">W2&times;R2</th>
+                      <th class="text-right">W3&times;R3</th>
+                      <th class="text-right">W4&times;R4</th>
+                      <th class="text-right">W5&times;R5</th>
+                      <th class="text-right">W6&times;R6</th>
+                      <th class="text-right">Nilai Vi</th>
+                      <th>Kategori</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbl-saw-w"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Stage 1 -->
+            <div class="tab-panel" id="panel-stage1">
+              <div class="print-only-heading">2.3 Tahap 1 SAW — Matriks Keputusan (X) Skala 1–5</div>
+              <div class="table-wrap tall">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Jenis</th>
+                      <th>Nama Produk Tabungan</th>
+                      <th class="text-center">X1 (Cost)</th>
+                      <th class="text-center">X2 (Cost)</th>
+                      <th class="text-center">X3 (Cost)</th>
+                      <th class="text-center">X4 (Ben.)</th>
+                      <th class="text-center">X5 (Cost)</th>
+                      <th class="text-center">X6 (Ben.)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbl-saw-x"></tbody>
+                  <tfoot id="tbl-saw-x-foot"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- Stage 2 -->
+            <div class="tab-panel" id="panel-stage2">
+              <div class="print-only-heading">2.4 Tahap 2 SAW — Matriks Normalisasi (R)</div>
+              <div class="callout mb-sm">
+                <span class="ico-check-sm"></span>
+                <div style="font-size:0.8rem;">
+                  <strong>Verifikasi Perhitungan Manual Normalisasi (<span class="mono">Cost: Min/Xij</span>, <span class="mono">Benefit: Xij/Max</span>):</strong><br />
+                  &bull; <strong>A9 (PermataME):</strong> X = [1, 1, 1, 1, 1, 5] &rarr; R = [1/1, 1/1, 1/1, 1/5, 1/1, 5/5] = <strong>[1,000; 1,000; 1,000; 0,200; 1,000; 1,000]</strong>.<br />
+                  &bull; <strong>A5 (BNI Taplus):</strong> X = [4, 4, 5, 2, 4, 4] &rarr; R = [1/4, 1/4, 1/5, 2/5, 1/4, 4/5] = <strong>[0,250; 0,250; 0,200; 0,400; 0,250; 0,800]</strong>.
+                </div>
+              </div>
+              <div class="table-wrap tall">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Nama Produk Tabungan</th>
+                      <th class="text-right">R1 (Cost)</th>
+                      <th class="text-right">R2 (Cost)</th>
+                      <th class="text-right">R3 (Cost)</th>
+                      <th class="text-right">R4 (Ben.)</th>
+                      <th class="text-right">R5 (Cost)</th>
+                      <th class="text-right">R6 (Ben.)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbl-saw-r"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Top 10 Chart -->
+            <div class="card mt-md">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title">Top 10 Peringkat Produk Tabungan Mahasiswa (Metode SAW)</h4>
+                  <p class="card-desc">Nilai preferensi akhir <span class="mono">Vi</span> tertinggi berdasarkan bobot prioritas AHP aktif.</p>
+                </div>
+                <div class="chart-legend mb-0">
+                  <span class="legend-item"><span class="legend-dot" style="background:#0F2442"></span>Peringkat #1</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#2563EB"></span>Digital</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#059669"></span>Syariah</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#64748B"></span>Konvensional</span>
+                </div>
+              </div>
+              <div class="chart-box" id="chart-top10"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== BAB 3 ==================== -->
+        <section id="bab-3" class="chapter">
+          <div class="chapter-header">
+            <div>
+              <span class="chapter-num">Bab 3</span>
+              <h2 class="chapter-title">Aplikasi Web Sistem Pendukung Keputusan yang Dibangun</h2>
+            </div>
+            <span class="badge badge-emerald">HTML5 · CSS3 · JS · SVG · Siap Vercel</span>
+          </div>
+
+          <div id="sec-3-1" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">3.1</span> Arsitektur dan Fungsionalitas Aplikasi Web SPK</h3>
+            <div class="card prose">
+              <p>Sesuai ketentuan Poin D Naskah UAS, laporan ini diintegrasikan langsung dengan aplikasi web interaktif SPK Pemilihan Bank Terbaik bagi Mahasiswa berbasis <strong>HTML5, CSS3, grafik SVG vektor interaktif, dan JavaScript murni</strong> tanpa ketergantungan server eksternal maupun proses <em>build</em>, sehingga dapat dijalankan langsung di peramban sekaligus siap dideploy secara statis di Vercel.</p>
+              <div class="grid-3 mt-md">
+                <div class="pillar-card dig">
+                  <h4>1. Perhitungan Otomatis</h4>
+                  <p>Setiap perubahan pada input wawancara AHP (1–5 responden) maupun penambahan/penyuntingan data alternatif RIPLAY secara otomatis menghitung ulang Geometric Mean, matriks normalisasi AHP, nilai CR, matriks X, matriks R, nilai Vi, dan peringkat seluruh bank secara <em>real-time</em>.</p>
+                </div>
+                <div class="pillar-card sya">
+                  <h4>2. Transparansi Tahapan</h4>
+                  <p>Seluruh tahapan antara — mulai dari matriks perbandingan berpasangan 6&times;6, tabel eigen A&times;W, hingga tiga tahap SAW (X, R, dan W&times;R) — ditampilkan penuh dan dapat diekspor ke format CSV untuk verifikasi silang terhadap MS Excel.</p>
+                </div>
+                <div class="pillar-card conv">
+                  <h4>3. Simulator Sensitivitas</h4>
+                  <p>Dilengkapi <em>slider</em> bobot uji dan 4 tombol <em>preset</em> skenario (Baseline, Skenario 1, Skenario 2, Skenario 3) yang menjaga total bobot tepat 1,0000 serta menampilkan delta pergeseran peringkat (&Delta; Rank) secara instan.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="sec-3-2" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">3.2</span> Dokumentasi Tampilan Antarmuka (Modul Interaktif)</h3>
+            <p class="text-muted" style="font-size:0.86rem;">Seluruh 5 modul yang tercantum pada naskah PDF tersedia aktif di dalam laporan web ini. Klik <strong>Buka Modul</strong> untuk melompat langsung ke bagian interaktifnya, atau gunakan <strong>Unggah Gambar</strong> jika ingin menyematkan tangkapan layar statis sebelum mencetak ke PDF.</p>
+            <div class="module-grid" id="module-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== BAB 4 ==================== -->
+        <section id="bab-4" class="chapter">
+          <div class="chapter-header">
+            <div>
+              <span class="chapter-num">Bab 4</span>
+              <h2 class="chapter-title">Evaluasi Hasil Keputusan</h2>
+            </div>
+            <span class="badge badge-slate">Poin E.1 – E.4 UAS</span>
+          </div>
+
+          <!-- 4.1 -->
+          <div id="sec-4-1" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">4.1</span> Analisis Hasil Pemeringkatan (Poin E.1)</h3>
+            <p class="text-muted" style="font-size:0.86rem;">Perbandingan antara 5 alternatif teratas (<em>Top 5</em>) dan 5 alternatif terbawah (<em>Bottom 5</em>) memperlihatkan kesenjangan struktur biaya dan efisiensi transaksi yang sangat tegas di antara 30 produk tabungan:</p>
+
+            <div class="table-wrap mb-md">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Kode</th>
+                    <th>Jenis</th>
+                    <th>Nama Produk Tabungan</th>
+                    <th class="text-right">W1&times;R1</th>
+                    <th class="text-right">W3&times;R3</th>
+                    <th class="text-right">W5&times;R5</th>
+                    <th class="text-right">W6&times;R6</th>
+                    <th class="text-right">Nilai Vi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-top-bottom"></tbody>
+              </table>
+            </div>
+
+            <div class="card prose" id="eval-e1-narrative"></div>
+          </div>
+
+          <!-- 4.2 -->
+          <div id="sec-4-2" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">4.2</span> Analisis Kontribusi Kriteria dan Perbandingan Jenis Bank (Poin E.2)</h3>
+            <div class="grid-2-1 mb-md">
+              <div class="card">
+                <h4 class="card-title mb-sm">Rata-rata Skor Terbobot (W &times; R) &amp; Porsi Kontribusi</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Kode</th>
+                        <th>Kriteria</th>
+                        <th class="text-right">Bobot (W)</th>
+                        <th class="text-right">Rata-rata W&times;R</th>
+                        <th class="text-right">Porsi</th>
+                        <th>Peran dalam Pemeringkatan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbl-contrib"></tbody>
+                    <tfoot id="tbl-contrib-foot"></tfoot>
+                  </table>
+                </div>
+              </div>
+              <div class="card">
+                <h4 class="card-title">Bobot AHP vs. Kontribusi (W &times; R)</h4>
+                <p class="card-desc mb-sm">Perbandingan bobot teoretis dan kontribusi aktual rata-rata.</p>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-dot" style="background:#1B365D"></span>Bobot AHP (W)</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#2563EB"></span>Rata-rata (W&times;R)</span>
+                </div>
+                <div class="chart-box" id="chart-contrib"></div>
+              </div>
+            </div>
+
+            <div class="grid-2-1">
+              <div class="card">
+                <h4 class="card-title mb-sm">Perbandingan Performa Berdasarkan Kategori Bank</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Kategori Bank</th>
+                        <th class="text-center">Jumlah</th>
+                        <th class="text-right">Rata-rata Vi</th>
+                        <th>Masuk Top 5</th>
+                        <th>Karakteristik Umum</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbl-by-type"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card">
+                <h4 class="card-title">Rata-rata Skor Preferensi (Vi) per Kategori</h4>
+                <p class="card-desc mb-sm">Selisih performa Digital, Syariah, dan Konvensional.</p>
+                <div class="chart-box" id="chart-by-type"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4.3 -->
+          <div id="sec-4-3" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">4.3</span> Analisis Sensitivitas &amp; Simulator Interaktif (Poin E.3)</h3>
+            <p class="text-muted" style="font-size:0.86rem;">Pengujian sensitivitas mengevaluasi ketahanan (<em>robustness</em>) peringkat terhadap perubahan preferensi pengambil keputusan. Ketika bobot satu kriteria diubah, bobot lima kriteria lainnya disesuaikan secara proporsional agar total bobot tepat bernilai <strong>1,0000</strong>:</p>
+            <div class="formula-box mb-md">W'<sub>j</sub> = W<sub>j</sub> &times; (1 &minus; W'<sub>target</sub>) / (1 &minus; W<sub>target</sub>) &nbsp;&nbsp;sehingga&nbsp;&nbsp; &Sigma; W'<sub>j</sub> = 1,0000</div>
+
+            <!-- Interactive Simulator -->
+            <div class="sim-panel mb-md">
+              <div class="card-header mb-sm">
+                <div>
+                  <h4 class="card-title">Simulator Bobot Interaktif</h4>
+                  <p class="card-desc">Pilih salah satu preset skenario atau geser slider kriteria mana pun untuk melihat pergeseran peringkat secara instan.</p>
+                </div>
+                <span class="badge badge-navy mono" id="sim-total-badge">Total: 1,0000</span>
+              </div>
+
+              <div class="preset-row" id="sim-presets"></div>
+              <div class="slider-grid" id="sim-sliders"></div>
+
+              <div class="kpi-grid mt-md" id="sim-kpi-grid"></div>
+            </div>
+
+            <div class="grid-2 mb-md">
+              <div class="card">
+                <h4 class="card-title mb-sm">Perbandingan Bobot Baseline vs. 3 Skenario Uji</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Kode</th>
+                        <th>Kriteria</th>
+                        <th class="text-right">Baseline</th>
+                        <th class="text-right">S1 (C1=0,25)</th>
+                        <th class="text-right">S2 (C4=0,35)</th>
+                        <th class="text-right">S3 (C6=0,35)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbl-sens-weights"></tbody>
+                    <tfoot id="tbl-sens-weights-foot"></tfoot>
+                  </table>
+                </div>
+              </div>
+              <div class="card">
+                <h4 class="card-title">Ringkasan Pergeseran Peringkat (&Delta; Rank)</h4>
+                <p class="card-desc mb-sm" id="chart-delta-desc">Menampilkan produk dengan pergeseran terbesar pada skenario aktif.</p>
+                <div class="chart-box" id="chart-delta"></div>
+              </div>
+            </div>
+
+            <div class="card mb-md">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title">Rekapitulasi Pergeseran Peringkat 30 Alternatif</h4>
+                  <p class="card-desc">Tanda <span class="delta-up">+</span> berarti naik peringkat, tanda <span class="delta-down">&minus;</span> berarti turun peringkat dibandingkan Baseline.</p>
+                </div>
+                <button type="button" class="btn btn-sm" id="btn-csv-sens"></button>
+              </div>
+              <div class="table-wrap tall">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Nama Produk Tabungan</th>
+                      <th class="text-right">Base Vi</th>
+                      <th class="text-center">Rank Base</th>
+                      <th class="text-center">S1 (C1=0,25)</th>
+                      <th class="text-center">S2 (C4=0,35)</th>
+                      <th class="text-center">S3 (C6=0,35)</th>
+                      <th class="text-center" id="th-sim-custom">Uji Aktif</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbl-sens-rows"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card prose" id="eval-e3-narrative"></div>
+          </div>
+
+          <!-- 4.4 -->
+          <div id="sec-4-4" class="subsection">
+            <h3 class="sub-title"><span class="code-tag">4.4</span> Evaluasi Kesesuaian Keputusan &amp; Keterbatasan (Poin E.4)</h3>
+            <div class="grid-2" id="eval-e4-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== BAB 5 ==================== -->
+        <section id="bab-5" class="chapter">
+          <div class="chapter-header">
+            <div>
+              <span class="chapter-num">Bab 5</span>
+              <h2 class="chapter-title">Kesimpulan dan Saran</h2>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card prose">
+              <h3 class="sub-title"><span class="code-tag">5.1</span> Kesimpulan</h3>
+              <ol id="list-kesimpulan"></ol>
+            </div>
+            <div class="card prose">
+              <h3 class="sub-title"><span class="code-tag">5.2</span> Saran</h3>
+              <ol>
+                <li><strong>Penyempurnaan Data Lapangan:</strong> Mengganti data simulasi sementara dengan hasil wawancara riil dari minimal 5 responden mahasiswa lintas program studi beserta lampiran foto dokumentasi sesuai ketentuan Poin F.7 UAS.</li>
+                <li><strong>Pengembangan Sistem Lanjutan:</strong> Pada pengembangan berikutnya, aplikasi web SPK dapat diperluas dengan fitur pembandingan metode pemeringkatan lain (seperti TOPSIS atau <em>Weighted Product</em>) serta pembaruan data RIPLAY berkala agar tetap relevan terhadap perubahan tarif perbankan di Indonesia.</li>
+                <li><strong>Penambahan Kriteria Khusus Mahasiswa:</strong> Penelitian selanjutnya dapat mempertimbangkan kriteria tambahan seperti ketersediaan promo <em>cashback</em> QRIS, integrasi pembayaran UKT langsung (<em>Virtual Account</em> kampus), dan kualitas layanan pelanggan (<em>customer service</em>).</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== DAFTAR PUSTAKA ==================== -->
+        <section id="pustaka" class="chapter">
+          <div class="chapter-header">
+            <div>
+              <span class="chapter-num">Referensi</span>
+              <h2 class="chapter-title">Daftar Pustaka</h2>
+            </div>
+          </div>
+          <div class="card">
+            <ul class="ref-list" id="list-references"></ul>
+          </div>
+        </section>
+
+        <footer class="report-footer">
+          <span>&copy; 2026 Program Studi Sistem Informasi, Fakultas Ilmu Komputer — UPN “Veteran” Jawa Timur.</span>
+          <span>Ishna Shetia Shahadatina · Amelia Delfina Putri · Adeline Angelique</span>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Bank Detail -->
+  <div class="modal-backdrop no-print" id="modal-detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="detail-title">Detail Produk Tabungan</h3>
+          <div id="detail-subtitle" class="text-subtle" style="font-size:0.78rem;margin-top:2px;"></div>
+        </div>
+        <button class="icon-btn" id="btn-close-detail" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="btn-detail-edit">Edit Data</button>
+        <button type="button" class="btn btn-primary" id="btn-detail-ok">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Bank -->
+  <div class="modal-backdrop no-print" id="modal-bank" role="dialog" aria-modal="true" aria-labelledby="bank-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="bank-modal-title">Tambah Alternatif Bank</h3>
+        <button class="icon-btn" id="btn-close-bank" aria-label="Tutup"></button>
+      </div>
+      <form id="form-bank">
+        <div class="modal-body">
+          <input type="hidden" id="f-index" value="-1" />
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="f-code">Kode Alternatif</label>
+              <input type="text" id="f-code" required placeholder="Misal: A31" />
+            </div>
+            <div class="form-field">
+              <label for="f-jenis">Jenis Bank</label>
+              <select id="f-jenis" required>
+                <option value="Konvensional">Konvensional</option>
+                <option value="Syariah">Syariah</option>
+                <option value="Digital">Digital</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f-bank">Nama Bank</label>
+              <input type="text" id="f-bank" required placeholder="Misal: Bank XYZ" />
+            </div>
+            <div class="form-field">
+              <label for="f-produk">Nama Produk Tabungan</label>
+              <input type="text" id="f-produk" required placeholder="Misal: Tabungan Mahasiswa" />
+            </div>
+            <div class="form-field">
+              <label for="f-c1">C1: Biaya Admin / Bulan (Rp)</label>
+              <input type="number" id="f-c1" min="0" step="500" required value="0" />
+            </div>
+            <div class="form-field">
+              <label for="f-c2">C2: Setoran Awal Minimum (Rp)</label>
+              <input type="number" id="f-c2" min="0" step="1000" required value="0" />
+            </div>
+            <div class="form-field">
+              <label for="f-c3">C3: Saldo Minimum Mengendap (Rp)</label>
+              <input type="number" id="f-c3" min="0" step="1000" required value="0" />
+            </div>
+            <div class="form-field">
+              <label for="f-c4">C4: Suku Bunga (% p.a.)</label>
+              <input type="number" id="f-c4" min="0" max="20" step="0.01" required value="0" />
+            </div>
+            <div class="form-field">
+              <label for="f-c5">C5: Biaya Transfer (Skala 1–4)</label>
+              <select id="f-c5" required>
+                <option value="1">1 — Gratis (&ge;10x/bln)</option>
+                <option value="2">2 — Gratis (1–9x/bln)</option>
+                <option value="3">3 — BI-FAST Rp2.500</option>
+                <option value="4">4 — &gt; Rp2.500</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f-c6">C6: Fitur &amp; Akses (Skala 1–5)</label>
+              <select id="f-c6" required>
+                <option value="1">1 — Sangat Terbatas</option>
+                <option value="2">2 — Dasar (Transfer)</option>
+                <option value="3">3 — Cukup (QRIS + Tf)</option>
+                <option value="4">4 — Lengkap (QRIS + ATM)</option>
+                <option value="5">5 — Sangat Lengkap</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f-tgl">Tanggal Akses RIPLAY</label>
+              <input type="date" id="f-tgl" value="2026-12-09" />
+            </div>
+            <div class="form-field full">
+              <label for="f-sumber">Tautan / Sumber RIPLAY Resmi</label>
+              <textarea id="f-sumber" rows="2" placeholder="RIPLAY Umum ... - domainbank.co.id"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="btn-cancel-bank">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Alternatif</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden file input for optional Bab 3 screenshot upload -->
+  <input type="file" id="screenshot-upload" accept="image/*" style="display:none;" />
+
+  <!-- Toast -->
+  <div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
