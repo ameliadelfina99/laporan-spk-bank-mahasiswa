@@ -10,6 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -2313,99 +2314,551 @@
       `;
     }
 
-    function downloadCustomTemplate() {
-      if (!window.XLSX) {
-        showToast("Pustaka Excel (SheetJS) gagal dimuat. Periksa koneksi internet.", "error");
+    async function downloadCustomTemplate() {
+      if (!window.ExcelJS) {
+        showToast("Pustaka pembuat template Excel (ExcelJS) gagal dimuat. Periksa koneksi internet.", "error");
         return;
       }
-      const nCrit = Math.max(2, Math.min(15, Number(document.getElementById("tplCriteriaCount").value) || 4));
-      const nResp = Math.max(1, Math.min(20, Number(document.getElementById("tplRespCount").value) || 3));
-      const useSample = (nCrit === 4);
-      const sample = getSampleCustomData();
+      const btn = document.getElementById("downloadCustomTemplateBtn");
+      const prevHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Menyiapkan...';
 
-      const wb = window.XLSX.utils.book_new();
+      try {
+        const nCrit = Math.max(2, Math.min(15, Number(document.getElementById("tplCriteriaCount").value) || 4));
+        const nResp = Math.max(1, Math.min(20, Number(document.getElementById("tplRespCount").value) || 3));
+        const useSample = (nCrit === 4);
+        const sample = getSampleCustomData();
 
-      // Sheet 0: Panduan
-      const panduanRows = [
-        ["TEMPLATE SPK MANDIRI — METODE AHP & SAW", ""],
-        ["Judul_Studi_Kasus", useSample ? "Pemilihan Laptop Kuliah" : `Studi Kasus SPK (${nCrit} Kriteria)`],
-        ["", ""],
-        ["LANGKAH PENGISIAN:", ""],
-        ["1", "Ubah sel B2 di atas sesuai judul studi kasus Anda (opsional)."],
-        ["2", "Buka sheet '1_Kriteria': isi Kode (C1, C2, ...), Nama Kriteria, dan Atribut ('Cost' atau 'Benefit'). Mendukung 2 sampai 15 kriteria."],
-        ["3", "Buka sheet '2_Perbandingan_AHP': isi perbandingan berpasangan skala Saaty (1-9) di kolom Resp_1, Resp_2, dst. Boleh tulis pecahan seperti 1/3 atau desimal 0,333. Jika lebih dari 1 responden, sistem menghitung Geometric Mean otomatis. Kosongkan kolom responden yang tidak dipakai, atau tambah kolom baru."],
-        ["4", "Buka sheet '3_Alternatif_SAW': isi Kode (A1, A2, ...), Nama Alternatif, Kategori (opsional), dan nilai angka tiap kriteria (tanpa simbol 'Rp' atau titik pemisah ribuan). PENTING: nilai kriteria Cost harus > 0 (jika ada nilai 0, ubah dulu ke skala positif mis. 1-5)."],
-        ["5", "Simpan file (.xlsx), lalu unggah pada menu 'Simulasi Mandiri' di website."],
-        ["", ""],
-        ["SKALA PERBANDINGAN SAATY (AHP):", "Arti (jika A dibandingkan B)"],
-        ["1", "A dan B sama penting"],
-        ["3", "A sedikit lebih penting dari B"],
-        ["5", "A lebih penting dari B"],
-        ["7", "A sangat lebih penting dari B"],
-        ["9", "A mutlak lebih penting dari B"],
-        ["2, 4, 6, 8", "Nilai tengah di antara dua pertimbangan"],
-        ["1/3, 1/5, dst.", "Kebalikan (B lebih penting daripada A)"]
-      ];
-      const ws0 = window.XLSX.utils.aoa_to_sheet(panduanRows);
-      ws0["!cols"] = [{ wch: 36 }, { wch: 90 }];
-      window.XLSX.utils.book_append_sheet(wb, ws0, "0_Panduan");
+        const critList = useSample
+          ? sample.criteria
+          : Array.from({ length: nCrit }, (_, i) => ({
+              code: `C${i + 1}`,
+              name: `Kriteria ${i + 1}`,
+              type: i === 0 ? "Cost" : "Benefit",
+              unit: "Skala 1-5",
+              note: ""
+            }));
 
-      // Sheet 1: Kriteria
-      const critList = useSample
-        ? sample.criteria
-        : Array.from({ length: nCrit }, (_, i) => ({
-            code: `C${i + 1}`,
-            name: `Kriteria ${i + 1}`,
-            type: i === 0 ? "Cost" : "Benefit",
-            unit: "Skala 1-5",
-            note: ""
-          }));
-      const critRows = [
-        ["Kode", "Nama Kriteria", "Atribut", "Satuan", "Keterangan"],
-        ...critList.map(c => [c.code, c.name, c.type, c.unit, c.note])
-      ];
-      const ws1 = window.XLSX.utils.aoa_to_sheet(critRows);
-      ws1["!cols"] = [{ wch: 10 }, { wch: 28 }, { wch: 12 }, { wch: 14 }, { wch: 36 }];
-      window.XLSX.utils.book_append_sheet(wb, ws1, "1_Kriteria");
+        const wb = new window.ExcelJS.Workbook();
+        wb.creator = "SPK AHP-SAW";
+        wb.created = new Date();
 
-      // Sheet 2: Perbandingan AHP
-      const respHeaders = Array.from({ length: nResp }, (_, i) => `Resp_${i + 1}`);
-      const ahpRows = [["Kriteria_A", "Kriteria_B", ...respHeaders, "Keterangan"]];
-      for (let i = 0; i < critList.length; i++) {
-        for (let j = i + 1; j < critList.length; j++) {
-          const ca = critList[i];
-          const cb = critList[j];
-          const sp = useSample ? sample.pairs.find(p => p.a === ca.code && p.b === cb.code) : null;
-          const vals = Array.from({ length: nResp }, (_, r) => {
-            if (sp && r < sp.values.length) return sp.values[r];
-            return 1;
+        // Shared palette & helpers (Red-and-White theme + intuitive input colors)
+        const fill = (argb) => ({ type: "pattern", pattern: "solid", fgColor: { argb } });
+        const thinBorder = (argb = "FFCBD5E1") => ({
+          top: { style: "thin", color: { argb } },
+          left: { style: "thin", color: { argb } },
+          bottom: { style: "thin", color: { argb } },
+          right: { style: "thin", color: { argb } }
+        });
+        const inputBorder = thinBorder("FFF59E0B");
+        const headerBorder = thinBorder("FF7F1D1D");
+        const font = (opts = {}) => ({ name: "Calibri", size: 10, color: { argb: "FF0F172A" }, ...opts });
+
+        const applyBanner = (ws, totalCols, titleText, subtitleText) => {
+          ws.mergeCells(1, 1, 2, totalCols);
+          const b = ws.getCell(1, 1);
+          b.value = titleText;
+          b.fill = fill("FF7F1D1D");
+          b.font = font({ size: 15, bold: true, color: { argb: "FFFFFFFF" } });
+          b.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+          ws.getRow(1).height = 20;
+          ws.getRow(2).height = 20;
+
+          ws.mergeCells(3, 1, 3, totalCols);
+          const sub = ws.getCell(3, 1);
+          sub.value = subtitleText;
+          sub.fill = fill("FFFEF2F2");
+          sub.font = font({ size: 9.5, italic: true, color: { argb: "FF7F1D1D" } });
+          sub.alignment = { vertical: "middle", horizontal: "left", indent: 1, wrapText: true };
+          sub.border = { bottom: { style: "medium", color: { argb: "FFFCA5A5" } } };
+          ws.getRow(3).height = 28;
+        };
+
+        const styleSectionBar = (ws, rowNum, totalCols, text) => {
+          ws.mergeCells(rowNum, 1, rowNum, totalCols);
+          const c = ws.getCell(rowNum, 1);
+          c.value = text;
+          c.fill = fill("FF991B1B");
+          c.font = font({ size: 10.5, bold: true, color: { argb: "FFFFFFFF" } });
+          c.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+          ws.getRow(rowNum).height = 23;
+        };
+
+        // ==================== SHEET 0: PANDUAN ====================
+        const ws0 = wb.addWorksheet("0_Panduan", {
+          properties: { tabColor: { argb: "FF7F1D1D" } },
+          views: [{ showGridLines: false }]
+        });
+        ws0.columns = [{ width: 26 }, { width: 38 }, { width: 66 }];
+        applyBanner(
+          ws0, 3,
+          "TEMPLATE SPK MANDIRI  —  METODE AHP & SAW",
+          "Isi sheet 1 sampai 3 pada sel berwarna KUNING sesuai studi kasus Anda, simpan (.xlsx), lalu unggah di menu Simulasi Mandiri."
+        );
+        ws0.getRow(4).height = 10;
+
+        styleSectionBar(ws0, 5, 3, "A.  INFORMASI STUDI KASUS");
+        ws0.getRow(6).height = 28;
+        const cLabel = ws0.getCell("A6");
+        cLabel.value = "Judul_Studi_Kasus";
+        cLabel.fill = fill("FFF1F5F9");
+        cLabel.font = font({ bold: true, color: { argb: "FF334155" } });
+        cLabel.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+        cLabel.border = thinBorder();
+
+        const cTitle = ws0.getCell("B6");
+        cTitle.value = useSample ? "Pemilihan Laptop Kuliah" : `Studi Kasus SPK (${nCrit} Kriteria)`;
+        cTitle.fill = fill("FFFFFBEB");
+        cTitle.font = font({ size: 11, bold: true, color: { argb: "FF92400E" } });
+        cTitle.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+        cTitle.border = {
+          top: { style: "medium", color: { argb: "FFF59E0B" } },
+          left: { style: "medium", color: { argb: "FFF59E0B" } },
+          bottom: { style: "medium", color: { argb: "FFF59E0B" } },
+          right: { style: "medium", color: { argb: "FFF59E0B" } }
+        };
+
+        const cHint = ws0.getCell("C6");
+        cHint.value = "← Ubah sel kuning (B6) sesuai judul studi kasus Anda (opsional).";
+        cHint.fill = fill("FFFFFFFF");
+        cHint.font = font({ size: 9.5, italic: true, color: { argb: "FF64748B" } });
+        cHint.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+        cHint.border = thinBorder();
+        ws0.getRow(7).height = 10;
+
+        styleSectionBar(ws0, 8, 3, "B.  ARTI WARNA SEL (PANDUAN CEPAT)");
+        const legendItems = [
+          ["KUNING LEMBUT", "FFFFFBEB", "FF92400E", "FFF59E0B", "Sel Input Utama (Wajib Diisi)", "Ketik atau ubah data Anda pada seluruh sel berwarna kuning lembut."],
+          ["BIRU MUDA", "FFEFF6FF", "FF1D4ED8", "FF93C5FD", "Dropdown Pilihan", "Klik tanda panah kecil pada sel untuk memilih Cost atau Benefit."],
+          ["MERAH MUDA / HIJAU", "FFFFE4E6", "FF9F1239", "FFFDA4AF", "Penanda Atribut Cost & Benefit", "Merah muda = Cost (makin kecil makin baik); Hijau = Benefit (makin besar makin baik)."],
+          ["ABU-ABU TERANG", "FFF1F5F9", "FF334155", "FFCBD5E1", "Kode / Referensi Otomatis", "Biarkan rapi agar tidak merusak pasangan (cukup tambah baris baru jika diperlukan)."],
+          ["PUTIH", "FFFFFFFF", "FF475569", "FFCBD5E1", "Kolom Opsional", "Boleh diisi atau dikosongkan (mis. Satuan, Keterangan, Kategori)."]
+        ];
+        legendItems.forEach((item, idx) => {
+          const r = 9 + idx;
+          ws0.getRow(r).height = 22;
+          const a = ws0.getCell(r, 1);
+          a.value = item[0];
+          a.fill = fill(item[1]);
+          a.font = font({ size: 9, bold: true, color: { argb: item[2] } });
+          a.alignment = { vertical: "middle", horizontal: "center" };
+          a.border = thinBorder(item[3]);
+
+          const b = ws0.getCell(r, 2);
+          b.value = item[4];
+          b.fill = fill("FFFFFFFF");
+          b.font = font({ bold: true });
+          b.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+          b.border = thinBorder();
+
+          const c = ws0.getCell(r, 3);
+          c.value = item[5];
+          c.fill = fill("FFFFFFFF");
+          c.font = font({ color: { argb: "FF334155" } });
+          c.alignment = { vertical: "middle", horizontal: "left", indent: 1, wrapText: true };
+          c.border = thinBorder();
+        });
+        ws0.getRow(14).height = 10;
+
+        styleSectionBar(ws0, 15, 3, "C.  LANGKAH PENGISIAN");
+        const steps = [
+          ["Langkah 1", "Isi Judul Studi Kasus", "Ubah sel kuning B6 di atas (opsional). Jika tidak diubah, nama file akan dipakai sebagai judul.", 24],
+          ["Langkah 2", "Buka sheet '1_Kriteria'", "Isi Nama Kriteria di sel kuning dan pilih Atribut ('Cost' atau 'Benefit') lewat dropdown. Mendukung 2 sampai 15 kriteria.", 30],
+          ["Langkah 3", "Buka sheet '2_Perbandingan_AHP'", "Isi nilai perbandingan skala Saaty (1–9) di kolom kuning Resp_1, Resp_2, dst. Boleh tulis pecahan seperti 1/3 atau desimal 0,333 (sel sudah diformat teks agar 1/3 tidak berubah jadi tanggal). Kosongkan kolom yang tidak dipakai atau tambah kolom baru.", 44],
+          ["Langkah 4", "Buka sheet '3_Alternatif_SAW'", "Isi Nama Alternatif dan nilai angka tiap kriteria di sel kuning (tanpa 'Rp' atau titik ribuan). PENTING: nilai kriteria Cost harus > 0 — jika ada data 0, ubah dulu ke skala positif (mis. 1–5).", 36],
+          ["Langkah 5", "Simpan & Unggah ke Website", "Simpan file ini (.xlsx), buka menu 'Simulasi Mandiri', lalu unggah atau seret file untuk melihat peringkat, grafik, uji konsistensi CR, dan unduh laporan PDF.", 30]
+        ];
+        steps.forEach((st, idx) => {
+          const r = 16 + idx;
+          ws0.getRow(r).height = st[3];
+          const a = ws0.getCell(r, 1);
+          a.value = st[0];
+          a.fill = fill("FFFEF2F2");
+          a.font = font({ bold: true, color: { argb: "FF991B1B" } });
+          a.alignment = { vertical: "middle", horizontal: "center" };
+          a.border = thinBorder();
+
+          const b = ws0.getCell(r, 2);
+          b.value = st[1];
+          b.fill = fill(idx % 2 === 0 ? "FFFFFFFF" : "FFF8FAFC");
+          b.font = font({ bold: true });
+          b.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+          b.border = thinBorder();
+
+          const c = ws0.getCell(r, 3);
+          c.value = st[2];
+          c.fill = fill(idx % 2 === 0 ? "FFFFFFFF" : "FFF8FAFC");
+          c.font = font({ size: 9.5, color: { argb: "FF334155" } });
+          c.alignment = { vertical: "middle", horizontal: "left", indent: 1, wrapText: true };
+          c.border = thinBorder();
+        });
+        ws0.getRow(21).height = 10;
+
+        styleSectionBar(ws0, 22, 3, "D.  TABEL SKALA PERBANDINGAN SAATY (UNTUK SHEET 2_Perbandingan_AHP)");
+        ws0.getRow(23).height = 22;
+        ["Skala", "Tingkat Kepentingan", "Keterangan (Jika Kriteria A dibandingkan Kriteria B)"].forEach((h, i) => {
+          const cell = ws0.getCell(23, i + 1);
+          cell.value = h;
+          cell.fill = fill("FF1E293B");
+          cell.font = font({ size: 9.5, bold: true, color: { argb: "FFFFFFFF" } });
+          cell.alignment = { vertical: "middle", horizontal: i === 0 ? "center" : "left", indent: i === 0 ? 0 : 1 };
+          cell.border = thinBorder("FF0F172A");
+        });
+        const saatyRows = [
+          ["1", "Sama penting", "Kriteria A dan B berkontribusi sama besar terhadap tujuan."],
+          ["3", "Sedikit lebih penting", "Kriteria A sedikit lebih diprioritaskan dibandingkan B."],
+          ["5", "Lebih penting", "Kriteria A jelas lebih penting dibandingkan B."],
+          ["7", "Sangat lebih penting", "Kriteria A dominan dan sangat lebih penting dibandingkan B."],
+          ["9", "Mutlak lebih penting", "Kriteria A mutlak lebih penting dibandingkan B."],
+          ["2, 4, 6, 8", "Nilai tengah (kompromi)", "Digunakan saat pertimbangan berada di antara dua nilai berdekatan."],
+          ["1/3, 1/5, dst.", "Nilai kebalikan (resiprokal)", "Gunakan jika Kriteria B lebih penting daripada Kriteria A."]
+        ];
+        saatyRows.forEach((sr, idx) => {
+          const r = 24 + idx;
+          ws0.getRow(r).height = 20;
+          const bg = idx % 2 === 0 ? "FFFFFFFF" : "FFF8FAFC";
+          sr.forEach((val, ci) => {
+            const cell = ws0.getCell(r, ci + 1);
+            cell.value = val;
+            cell.numFmt = "@";
+            cell.fill = fill(ci === 0 ? "FFFFFBEB" : bg);
+            cell.font = font({ size: 9.5, bold: ci === 0, color: { argb: ci === 0 ? "FF92400E" : "FF1E293B" } });
+            cell.alignment = { vertical: "middle", horizontal: ci === 0 ? "center" : "left", indent: ci === 0 ? 0 : 1 };
+            cell.border = thinBorder();
           });
-          ahpRows.push([ca.code, cb.code, ...vals, `${ca.name} vs ${cb.name}`]);
+        });
+
+        // ==================== SHEET 1: KRITERIA ====================
+        const ws1 = wb.addWorksheet("1_Kriteria", {
+          properties: { tabColor: { argb: "FFDC2626" } },
+          views: [{ state: "frozen", ySplit: 5 }]
+        });
+        ws1.columns = [
+          { width: 12 }, { width: 32 }, { width: 16 }, { width: 18 }, { width: 40 }
+        ];
+        applyBanner(
+          ws1, 5,
+          "SHEET 1  ·  DAFTAR KRITERIA (AHP & SAW)",
+          "Isi Nama Kriteria di sel kuning & pilih Atribut (Cost / Benefit) melalui dropdown. Mendukung 2–15 kriteria; baris kosong di bawah boleh dipakai."
+        );
+        ws1.getRow(4).height = 19;
+        [
+          ["Abu = Kode", "FFF1F5F9", "FF334155"],
+          ["Kuning = Wajib Diisi", "FFFFFBEB", "FF92400E"],
+          ["Biru = Dropdown", "FFEFF6FF", "FF1D4ED8"],
+          ["Merah Muda = Cost", "FFFFE4E6", "FF9F1239"],
+          ["Hijau = Benefit · Putih = Opsional", "FFD1FAE5", "FF065F46"]
+        ].forEach((lg, i) => {
+          const c = ws1.getCell(4, i + 1);
+          c.value = lg[0];
+          c.fill = fill(lg[1]);
+          c.font = font({ size: 8.5, bold: true, color: { argb: lg[2] } });
+          c.alignment = { vertical: "middle", horizontal: "center" };
+          c.border = thinBorder();
+        });
+
+        ws1.getRow(5).height = 26;
+        ["Kode", "Nama Kriteria", "Atribut", "Satuan", "Keterangan"].forEach((h, i) => {
+          const c = ws1.getCell(5, i + 1);
+          c.value = h;
+          c.fill = fill("FF991B1B");
+          c.font = font({ bold: true, color: { argb: "FFFFFFFF" } });
+          c.alignment = { vertical: "middle", horizontal: i === 0 || i === 2 ? "center" : "left", indent: i === 0 || i === 2 ? 0 : 1 };
+          c.border = headerBorder;
+        });
+
+        const critTotalRows = Math.min(15, critList.length + 3);
+        for (let i = 0; i < critTotalRows; i++) {
+          const r = 6 + i;
+          ws1.getRow(r).height = 23;
+          const item = critList[i];
+
+          const c1 = ws1.getCell(r, 1);
+          c1.value = item ? item.code : "";
+          c1.fill = fill("FFF1F5F9");
+          c1.font = font({ bold: true, color: { argb: "FF334155" } });
+          c1.alignment = { vertical: "middle", horizontal: "center" };
+          c1.border = thinBorder();
+
+          const c2 = ws1.getCell(r, 2);
+          c2.value = item ? item.name : "";
+          c2.fill = fill("FFFFFBEB");
+          c2.font = font({ bold: Boolean(item) });
+          c2.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+          c2.border = inputBorder;
+
+          const c3 = ws1.getCell(r, 3);
+          c3.value = item ? item.type : "";
+          if (item && item.type === "Cost") {
+            c3.fill = fill("FFFFE4E6");
+            c3.font = font({ bold: true, color: { argb: "FF9F1239" } });
+          } else if (item && item.type === "Benefit") {
+            c3.fill = fill("FFD1FAE5");
+            c3.font = font({ bold: true, color: { argb: "FF065F46" } });
+          } else {
+            c3.fill = fill("FFEFF6FF");
+            c3.font = font({ color: { argb: "FF1D4ED8" } });
+          }
+          c3.alignment = { vertical: "middle", horizontal: "center" };
+          c3.border = thinBorder("FF93C5FD");
+          c3.dataValidation = {
+            type: "list",
+            allowBlank: true,
+            formulae: ['"Cost,Benefit"'],
+            showInputMessage: true,
+            promptTitle: "Pilih Atribut",
+            prompt: "Cost = makin kecil makin baik (mis. harga). Benefit = makin besar makin baik (mis. kualitas).",
+            showErrorMessage: true,
+            errorTitle: "Nilai tidak valid",
+            error: "Silakan pilih 'Cost' atau 'Benefit'."
+          };
+
+          const c4 = ws1.getCell(r, 4);
+          c4.value = item ? item.unit : "";
+          c4.fill = fill("FFFFFFFF");
+          c4.font = font({ color: { argb: "FF475569" } });
+          c4.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+          c4.border = thinBorder();
+
+          const c5 = ws1.getCell(r, 5);
+          c5.value = item ? item.note : "";
+          c5.fill = fill("FFFFFFFF");
+          c5.font = font({ size: 9.5, color: { argb: "FF64748B" } });
+          c5.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+          c5.border = thinBorder();
         }
+        ws1.addConditionalFormatting({
+          ref: `C6:C${5 + critTotalRows}`,
+          rules: [
+            {
+              type: "cellIs", operator: "equal", priority: 1, formulae: ['"Cost"'],
+              style: { fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFFFE4E6" } }, font: { name: "Calibri", size: 10, bold: true, color: { argb: "FF9F1239" } } }
+            },
+            {
+              type: "cellIs", operator: "equal", priority: 2, formulae: ['"Benefit"'],
+              style: { fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFD1FAE5" } }, font: { name: "Calibri", size: 10, bold: true, color: { argb: "FF065F46" } } }
+            }
+          ]
+        });
+
+        // ==================== SHEET 2: PERBANDINGAN AHP ====================
+        const ahpCols = 2 + nResp + 1;
+        const ws2 = wb.addWorksheet("2_Perbandingan_AHP", {
+          properties: { tabColor: { argb: "FFD97706" } },
+          views: [{ state: "frozen", ySplit: 5 }]
+        });
+        ws2.columns = [
+          { width: 14 },
+          { width: 14 },
+          ...Array.from({ length: nResp }, () => ({ width: 13 })),
+          { width: 42 }
+        ];
+        applyBanner(
+          ws2, ahpCols,
+          "SHEET 2  ·  PERBANDINGAN BERPASANGAN (AHP)",
+          "Isi kolom kuning (Resp_1, dst.) dengan skala Saaty 1–9 atau pecahan (mis. 1/3). Lebih dari 1 responden otomatis dihitung Geometric Mean. Tambah kolom 'Resp_...' jika perlu."
+        );
+        ws2.getRow(4).height = 19;
+        ws2.mergeCells(4, 1, 4, 2);
+        const l2a = ws2.getCell(4, 1);
+        l2a.value = "Abu = Pasangan Kriteria";
+        l2a.fill = fill("FFF1F5F9");
+        l2a.font = font({ size: 8.5, bold: true, color: { argb: "FF334155" } });
+        l2a.alignment = { vertical: "middle", horizontal: "center" };
+        l2a.border = thinBorder();
+
+        if (nResp > 1) ws2.mergeCells(4, 3, 4, 2 + nResp);
+        const l2b = ws2.getCell(4, 3);
+        l2b.value = "▼  KUNING = ISI NILAI SAATY (1–9 / 1/3)  ▼";
+        l2b.fill = fill("FFFFFBEB");
+        l2b.font = font({ size: 8.5, bold: true, color: { argb: "FF92400E" } });
+        l2b.alignment = { vertical: "middle", horizontal: "center" };
+        l2b.border = inputBorder;
+
+        const l2c = ws2.getCell(4, ahpCols);
+        l2c.value = "Contoh: 3 = A lebih penting · 1/3 = B lebih penting";
+        l2c.fill = fill("FFF8FAFC");
+        l2c.font = font({ size: 8.5, italic: true, color: { argb: "FF475569" } });
+        l2c.alignment = { vertical: "middle", horizontal: "center" };
+        l2c.border = thinBorder();
+
+        ws2.getRow(5).height = 26;
+        const ahpHead = ["Kriteria_A", "Kriteria_B", ...Array.from({ length: nResp }, (_, i) => `Resp_${i + 1}`), "Keterangan"];
+        ahpHead.forEach((h, i) => {
+          const c = ws2.getCell(5, i + 1);
+          const isResp = i >= 2 && i < 2 + nResp;
+          c.value = h;
+          c.fill = fill(isResp ? "FFB45309" : "FF991B1B");
+          c.font = font({ bold: true, color: { argb: "FFFFFFFF" } });
+          c.alignment = { vertical: "middle", horizontal: i === ahpCols - 1 ? "left" : "center", indent: i === ahpCols - 1 ? 1 : 0 };
+          c.border = headerBorder;
+        });
+
+        let pairRow = 6;
+        for (let i = 0; i < critList.length; i++) {
+          for (let j = i + 1; j < critList.length; j++) {
+            const ca = critList[i];
+            const cb = critList[j];
+            const sp = useSample ? sample.pairs.find(p => p.a === ca.code && p.b === cb.code) : null;
+            ws2.getRow(pairRow).height = 22;
+
+            const cA = ws2.getCell(pairRow, 1);
+            cA.value = ca.code;
+            cA.fill = fill("FFF1F5F9");
+            cA.font = font({ bold: true, color: { argb: "FF334155" } });
+            cA.alignment = { vertical: "middle", horizontal: "center" };
+            cA.border = thinBorder();
+
+            const cB = ws2.getCell(pairRow, 2);
+            cB.value = cb.code;
+            cB.fill = fill("FFF1F5F9");
+            cB.font = font({ bold: true, color: { argb: "FF334155" } });
+            cB.alignment = { vertical: "middle", horizontal: "center" };
+            cB.border = thinBorder();
+
+            for (let r = 0; r < nResp; r++) {
+              const cell = ws2.getCell(pairRow, 3 + r);
+              cell.numFmt = "@"; // Prevent Excel from converting '1/3' into a date
+              cell.value = sp && r < sp.values.length ? sp.values[r] : 1;
+              cell.fill = fill("FFFFFBEB");
+              cell.font = font({ bold: true, color: { argb: "FF92400E" } });
+              cell.alignment = { vertical: "middle", horizontal: "center" };
+              cell.border = inputBorder;
+            }
+
+            const cNote = ws2.getCell(pairRow, ahpCols);
+            cNote.value = `${ca.name}  vs  ${cb.name}`;
+            cNote.fill = fill((pairRow % 2 === 0) ? "FFFFFFFF" : "FFF8FAFC");
+            cNote.font = font({ size: 9.5, italic: true, color: { argb: "FF64748B" } });
+            cNote.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+            cNote.border = thinBorder();
+            pairRow++;
+          }
+        }
+
+        // ==================== SHEET 3: ALTERNATIF SAW ====================
+        const altCols = 3 + nCrit;
+        const ws3 = wb.addWorksheet("3_Alternatif_SAW", {
+          properties: { tabColor: { argb: "FF059669" } },
+          views: [{ state: "frozen", ySplit: 5 }]
+        });
+        ws3.columns = [
+          { width: 11 },
+          { width: 30 },
+          { width: 16 },
+          ...Array.from({ length: nCrit }, () => ({ width: 17 }))
+        ];
+        applyBanner(
+          ws3, altCols,
+          "SHEET 3  ·  DATA ALTERNATIF (MATRIKS KEPUTUSAN SAW)",
+          "Isi Nama Alternatif & nilai angka tiap kriteria di sel kuning (tanpa 'Rp' atau titik ribuan). PENTING: nilai Cost wajib > 0 (jika 0, ubah ke skala positif mis. 1–5)."
+        );
+
+        ws3.getRow(4).height = 20;
+        ws3.mergeCells(4, 1, 4, 3);
+        const l3a = ws3.getCell(4, 1);
+        l3a.value = "Kuning = Wajib Diisi · Putih = Opsional · Tambah baris di bawah";
+        l3a.fill = fill("FFF1F5F9");
+        l3a.font = font({ size: 8.5, bold: true, color: { argb: "FF334155" } });
+        l3a.alignment = { vertical: "middle", horizontal: "center" };
+        l3a.border = thinBorder();
+
+        critList.forEach((cr, i) => {
+          const badge = ws3.getCell(4, 4 + i);
+          const isCost = cr.type === "Cost";
+          badge.value = `${isCost ? "COST ↓" : "BENEFIT ↑"}${cr.unit ? ` (${cr.unit})` : ""}`;
+          badge.fill = fill(isCost ? "FFFFE4E6" : "FFD1FAE5");
+          badge.font = font({ size: 8, bold: true, color: { argb: isCost ? "FF9F1239" : "FF065F46" } });
+          badge.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+          badge.border = thinBorder(isCost ? "FFFDA4AF" : "FF6EE7B7");
+        });
+
+        ws3.getRow(5).height = 30;
+        ["Kode", "Nama Alternatif", "Kategori"].forEach((h, i) => {
+          const c = ws3.getCell(5, i + 1);
+          c.value = h;
+          c.fill = fill("FF991B1B");
+          c.font = font({ bold: true, color: { argb: "FFFFFFFF" } });
+          c.alignment = { vertical: "middle", horizontal: i === 0 ? "center" : "left", indent: i === 0 ? 0 : 1 };
+          c.border = headerBorder;
+        });
+        critList.forEach((cr, i) => {
+          const c = ws3.getCell(5, 4 + i);
+          const isCost = cr.type === "Cost";
+          c.value = `${cr.code} - ${cr.name}`;
+          c.fill = fill(isCost ? "FF9F1239" : "FF065F46");
+          c.font = font({ size: 9.5, bold: true, color: { argb: "FFFFFFFF" } });
+          c.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+          c.border = headerBorder;
+        });
+
+        const altSeed = useSample
+          ? sample.alternatives
+          : Array.from({ length: 4 }, (_, i) => ({
+              code: `A${i + 1}`,
+              name: `Alternatif ${i + 1}`,
+              category: "Umum",
+              values: Array.from({ length: nCrit }, (__, j) => ((i + j) % 5) + 1)
+            }));
+        const altTotalRows = altSeed.length + 6;
+        for (let i = 0; i < altTotalRows; i++) {
+          const r = 6 + i;
+          ws3.getRow(r).height = 22;
+          const item = altSeed[i];
+
+          const cCode = ws3.getCell(r, 1);
+          cCode.value = item ? item.code : "";
+          cCode.fill = fill("FFF1F5F9");
+          cCode.font = font({ bold: true, color: { argb: "FF334155" } });
+          cCode.alignment = { vertical: "middle", horizontal: "center" };
+          cCode.border = thinBorder();
+
+          const cName = ws3.getCell(r, 2);
+          cName.value = item ? item.name : "";
+          cName.fill = fill("FFFFFBEB");
+          cName.font = font({ bold: Boolean(item) });
+          cName.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+          cName.border = inputBorder;
+
+          const cCat = ws3.getCell(r, 3);
+          cCat.value = item ? item.category : "";
+          cCat.fill = fill("FFFFFFFF");
+          cCat.font = font({ color: { argb: "FF475569" } });
+          cCat.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+          cCat.border = thinBorder();
+
+          for (let j = 0; j < nCrit; j++) {
+            const cVal = ws3.getCell(r, 4 + j);
+            cVal.value = item ? item.values[j] : null;
+            cVal.numFmt = "#,##0.####";
+            cVal.fill = fill("FFFFFBEB");
+            cVal.font = font({ color: { argb: "FF0F172A" } });
+            cVal.alignment = { vertical: "middle", horizontal: "right" };
+            cVal.border = inputBorder;
+          }
+        }
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const fileName = useSample
+          ? "Template_SPK_AHP_SAW_Mandiri_Contoh.xlsx"
+          : `Template_SPK_AHP_SAW_${nCrit}Kriteria_${nResp}Resp.xlsx`;
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Template ${fileName} berhasil diunduh.`, "success");
+      } catch (err) {
+        showToast(`Gagal membuat template Excel: ${err.message || "kesalahan tidak diketahui"}.`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = prevHtml;
+        if (window.lucide) window.lucide.createIcons();
       }
-      const ws2 = window.XLSX.utils.aoa_to_sheet(ahpRows);
-      ws2["!cols"] = [{ wch: 12 }, { wch: 12 }, ...Array(nResp).fill({ wch: 11 }), { wch: 38 }];
-      window.XLSX.utils.book_append_sheet(wb, ws2, "2_Perbandingan_AHP");
-
-      // Sheet 3: Alternatif SAW
-      const altHeader = ["Kode", "Nama Alternatif", "Kategori", ...critList.map(c => c.code)];
-      const altBody = useSample
-        ? sample.alternatives.map(a => [a.code, a.name, a.category, ...a.values])
-        : Array.from({ length: 4 }, (_, i) => [
-            `A${i + 1}`,
-            `Alternatif ${i + 1}`,
-            "Umum",
-            ...Array.from({ length: nCrit }, (__, j) => ((i + j) % 5) + 1)
-          ]);
-      const ws3 = window.XLSX.utils.aoa_to_sheet([altHeader, ...altBody]);
-      ws3["!cols"] = [{ wch: 10 }, { wch: 28 }, { wch: 16 }, ...Array(nCrit).fill({ wch: 12 })];
-      window.XLSX.utils.book_append_sheet(wb, ws3, "3_Alternatif_SAW");
-
-      const fileName = useSample
-        ? "Template_SPK_AHP_SAW_Mandiri_Contoh.xlsx"
-        : `Template_SPK_AHP_SAW_${nCrit}Kriteria_${nResp}Resp.xlsx`;
-      window.XLSX.writeFile(wb, fileName);
-      showToast(`Template ${fileName} berhasil diunduh.`, "success");
     }
 
     function parseCustomWorkbook(wb, fileName) {
@@ -2417,7 +2870,16 @@
         const foundName = wb.SheetNames.find(name => wanted.includes(normKey(name)));
         return foundName ? wb.Sheets[foundName] : null;
       };
-      const sheetToAoa = (ws) => window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", blankrows: false });
+      const sheetToAoa = (ws) => window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", blankrows: true });
+      const findHeaderRow = (rows, predicate, maxScan = 12) => {
+        const limit = Math.min(rows.length, maxScan);
+        for (let i = 0; i < limit; i++) {
+          const raw = (rows[i] || []).map(h => String(h ?? "").trim());
+          const norm = raw.map(normKey);
+          if (predicate(norm)) return { idx: i, raw, norm };
+        }
+        return null;
+      };
 
       // Optional title from 0_Panduan
       let title = String(fileName || "Studi Kasus Mandiri").replace(/\.(xlsx|xls)$/i, "").replace(/[_-]+/g, " ").trim() || "Studi Kasus Mandiri";
@@ -2443,21 +2905,24 @@
       if (errors.length) return { errors };
 
       const critRows = sheetToAoa(wsCrit);
-      if (critRows.length < 2) return { errors: ["Sheet '1_Kriteria' kosong. Minimal isi 2 kriteria."] };
-      const cHead = critRows[0].map(normKey);
+      const cHeaderInfo = findHeaderRow(critRows, h =>
+        h.some(x => ["kode", "code", "id"].includes(x)) &&
+        h.some(x => ["namakriteria", "nama", "kriteria", "name"].includes(x)) &&
+        h.some(x => ["atribut", "tipe", "type", "jenis", "sifat"].includes(x))
+      );
+      if (!cHeaderInfo) {
+        return { errors: ["Header sheet '1_Kriteria' harus memiliki kolom 'Kode', 'Nama Kriteria', dan 'Atribut'."] };
+      }
+      const cHead = cHeaderInfo.norm;
       const idxCCode = cHead.findIndex(h => ["kode", "code", "id"].includes(h));
       const idxCName = cHead.findIndex(h => ["namakriteria", "nama", "kriteria", "name"].includes(h));
       const idxCType = cHead.findIndex(h => ["atribut", "tipe", "type", "jenis", "sifat"].includes(h));
       const idxCUnit = cHead.findIndex(h => ["satuan", "unit"].includes(h));
       const idxCNote = cHead.findIndex(h => ["keterangan", "catatan", "deskripsi", "note"].includes(h));
 
-      if (idxCCode < 0 || idxCName < 0 || idxCType < 0) {
-        return { errors: ["Header sheet '1_Kriteria' harus memiliki kolom 'Kode', 'Nama Kriteria', dan 'Atribut'."] };
-      }
-
       const criteria = [];
       const seenCodes = new Set();
-      for (let i = 1; i < critRows.length; i++) {
+      for (let i = cHeaderInfo.idx + 1; i < critRows.length; i++) {
         const row = critRows[i];
         const code = String(row[idxCCode] ?? "").trim();
         const name = String(row[idxCName] ?? "").trim();
@@ -2493,13 +2958,17 @@
 
       // 2. Parse Perbandingan AHP
       const ahpRows = sheetToAoa(wsAhp);
-      if (ahpRows.length < 2) return { errors: ["Sheet '2_Perbandingan_AHP' kosong."] };
-      const aHead = ahpRows[0].map(normKey);
-      const idxA = aHead.findIndex(h => ["kriteriaa", "kriteria1", "a", "dari"].includes(h));
-      const idxB = aHead.findIndex(h => ["kriteriab", "kriteria2", "b", "ke"].includes(h));
-      if (idxA < 0 || idxB < 0) {
+      const aHeaderInfo = findHeaderRow(ahpRows, h =>
+        h.some(x => ["kriteriaa", "kriteria1", "a", "dari"].includes(x)) &&
+        h.some(x => ["kriteriab", "kriteria2", "b", "ke"].includes(x))
+      );
+      if (!aHeaderInfo) {
         return { errors: ["Header sheet '2_Perbandingan_AHP' harus memiliki kolom 'Kriteria_A' dan 'Kriteria_B'."] };
       }
+      const aHead = aHeaderInfo.norm;
+      const aHeadRaw = aHeaderInfo.raw;
+      const idxA = aHead.findIndex(h => ["kriteriaa", "kriteria1", "a", "dari"].includes(h));
+      const idxB = aHead.findIndex(h => ["kriteriab", "kriteria2", "b", "ke"].includes(h));
       const ignoreCols = new Set([idxA, idxB]);
       const respColIndices = [];
       for (let c = 0; c < aHead.length; c++) {
@@ -2514,7 +2983,7 @@
 
       const pairMap = new Map();
       const activeRespSet = new Set();
-      for (let i = 1; i < ahpRows.length; i++) {
+      for (let i = aHeaderInfo.idx + 1; i < ahpRows.length; i++) {
         const row = ahpRows[i];
         const rawA = row[idxA];
         const rawB = row[idxB];
@@ -2531,7 +3000,7 @@
           const parsed = parseRatioValue(row[rc]);
           if (parsed === null) continue;
           if (Number.isNaN(parsed)) {
-            errors.push(`Sheet '2_Perbandingan_AHP' baris ${i + 1} kolom '${ahpRows[0][rc]}': Nilai '${row[rc]}' tidak valid (harus angka/pecahan positif, mis. 3 atau 1/3).`);
+            errors.push(`Sheet '2_Perbandingan_AHP' baris ${i + 1} kolom '${aHeadRaw[rc]}': Nilai '${row[rc]}' tidak valid (harus angka/pecahan positif, mis. 3 atau 1/3).`);
             continue;
           }
           vals.push(parsed);
@@ -2569,16 +3038,18 @@
 
       // 3. Parse Alternatif SAW
       const altRows = sheetToAoa(wsAlt);
-      if (altRows.length < 2) return { errors: ["Sheet '3_Alternatif_SAW' kosong. Minimal isi 2 alternatif."] };
-      const altHeadRaw = altRows[0].map(h => String(h ?? "").trim());
-      const altHeadNorm = altHeadRaw.map(normKey);
+      const altHeaderInfo = findHeaderRow(altRows, h =>
+        h.some(x => ["kode", "code", "id"].includes(x)) &&
+        h.some(x => ["namaalternatif", "nama", "alternatif", "name"].includes(x))
+      );
+      if (!altHeaderInfo) {
+        return { errors: ["Header sheet '3_Alternatif_SAW' harus memiliki kolom 'Kode' dan 'Nama Alternatif'."] };
+      }
+      const altHeadRaw = altHeaderInfo.raw;
+      const altHeadNorm = altHeaderInfo.norm;
       const idxACode = altHeadNorm.findIndex(h => ["kode", "code", "id"].includes(h));
       const idxAName = altHeadNorm.findIndex(h => ["namaalternatif", "nama", "alternatif", "name"].includes(h));
       const idxACat = altHeadNorm.findIndex(h => ["kategori", "jenis", "category", "tipe"].includes(h));
-
-      if (idxACode < 0 || idxAName < 0) {
-        return { errors: ["Header sheet '3_Alternatif_SAW' harus memiliki kolom 'Kode' dan 'Nama Alternatif'."] };
-      }
 
       const critColIndices = criteria.map(c => {
         const cUpper = c.code.toUpperCase();
@@ -2594,7 +3065,7 @@
       if (errors.length) return { errors };
 
       const alternatives = [];
-      for (let i = 1; i < altRows.length; i++) {
+      for (let i = altHeaderInfo.idx + 1; i < altRows.length; i++) {
         const row = altRows[i];
         const code = String(row[idxACode] ?? "").trim();
         const name = String(row[idxAName] ?? "").trim();
