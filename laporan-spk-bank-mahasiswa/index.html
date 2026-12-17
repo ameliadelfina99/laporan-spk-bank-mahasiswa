@@ -7,6 +7,8 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -704,8 +706,8 @@
             <button type="button" data-saw-stage="norm" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-red-700">Tahap 2: Matriks Normalisasi (R)</button>
             <button type="button" data-saw-stage="matrix" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-red-700">Tahap 1: Matriks Keputusan (X)</button>
           </div>
-          <button type="button" id="exportCsvBtn" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition flex items-center gap-1.5 self-start sm:self-auto">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Peringkat CSV
+          <button type="button" id="exportPdfBtn" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition flex items-center gap-1.5 self-start sm:self-auto">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Peringkat PDF
           </button>
         </div>
 
@@ -1244,7 +1246,11 @@
     function showToast(msg, tone = "info") {
       const container = document.getElementById("toastContainer");
       const el = document.createElement("div");
-      const colors = tone === "success" ? "bg-emerald-700 text-white" : "bg-slate-900 text-white";
+      const colors = tone === "success"
+        ? "bg-emerald-700 text-white"
+        : tone === "error"
+          ? "bg-red-700 text-white"
+          : "bg-slate-900 text-white";
       el.className = `toast-enter px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium ${colors}`;
       el.textContent = msg;
       container.appendChild(el);
@@ -1821,22 +1827,184 @@
       document.getElementById("altModal").classList.add("hidden");
     }
 
-    function exportSawCsv() {
+    function exportSawPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Pustaka PDF gagal dimuat. Periksa koneksi internet lalu coba lagi.", "error");
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      if (typeof doc.autoTable !== "function") {
+        showToast("Plugin tabel PDF gagal dimuat. Muat ulang halaman lalu coba lagi.", "error");
+        return;
+      }
+
       const ahp = computeAHP();
       const saw = computeSAW(ahp.weights);
       const sorted = [...saw.rows].sort((a, b) => a.rank - b.rank || b.vi - a.vi);
-      const header = "Rank,Kode,Jenis,Bank,Produk,W1xR1,W2xR2,W3xR3,W4xR4,W5xR5,W6xR6,Nilai_Vi,Sumber_RIPLAY\n";
-      const body = sorted.map(r =>
-        `${r.rank},${r.alt.code},"${r.alt.type}","${r.alt.bank}","${r.alt.product}",${r.wr.map(v => v.toFixed(6)).join(",")},${r.vi.toFixed(6)},"${(r.alt.source || "").replace(/"/g, '""')}"`
-      ).join("\n");
-      const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Hasil_Peringkat_SAW_Bank_Mahasiswa.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("File CSV peringkat SAW berhasil diunduh.", "success");
+      const pdfText = (s) => String(s ?? "")
+        .replace(/[\u2013\u2014]/g, "-")
+        .replace(/\u00d7/g, "x")
+        .replace(/\u2265/g, ">=")
+        .replace(/\u2264/g, "<=")
+        .replace(/\u00b7/g, "|");
+
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 14;
+
+      const nowStr = new Intl.DateTimeFormat("id-ID", {
+        day: "2-digit", month: "long", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      }).format(new Date());
+
+      const modeLabel = ahp.activeRespCount > 1
+        ? `${ahp.activeRespCount} Responden (GeoMean)`
+        : "1 Responden (Draf PDF)";
+      const topRows = sorted.filter(r => r.rank === 1);
+      const topLabel = topRows.length
+        ? `${topRows.map(r => `${r.alt.code} ${r.alt.bank}`).join(" & ")} (Vi = ${fmtNum(topRows[0].vi, 4)})`
+        : "-";
+      const weightsLine = CRITERIA.map((c, i) => `${c.code} ${fmtPct(ahp.weights[i])}`).join("  |  ");
+
+      // Header accent & title
+      doc.setFillColor(220, 38, 38);
+      doc.rect(0, 0, pageW, 2.5, "F");
+
+      doc.setFillColor(220, 38, 38);
+      doc.rect(margin, 9, 2.2, 11.5, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text("Hasil Peringkat Pemilihan Bank Terbaik bagi Mahasiswa", margin + 5, 14);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text("Metode Analytical Hierarchy Process (AHP) & Simple Additive Weighting (SAW)", margin + 5, 19);
+
+      doc.setFontSize(7.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(`Dicetak: ${pdfText(nowStr)}`, pageW - margin, 13.5, { align: "right" });
+      doc.text(`Total Alternatif: ${sorted.length} Bank`, pageW - margin, 18.2, { align: "right" });
+
+      // Summary strip
+      doc.setFillColor(254, 242, 242);
+      doc.setDrawColor(254, 202, 202);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(margin, 23.5, pageW - margin * 2, 11.5, 1.5, 1.5, "FD");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.setTextColor(153, 27, 27);
+      doc.text(
+        pdfText(`Mode AHP: ${modeLabel}   |   CR = ${fmtNum(ahp.cr, 4)} (${ahp.valid ? "Konsisten" : "Tidak Konsisten"})   |   Peringkat #1: ${topLabel}`),
+        margin + 3.5, 28
+      );
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.2);
+      doc.setTextColor(51, 65, 85);
+      doc.text(pdfText(`Bobot Kriteria: ${weightsLine}`), margin + 3.5, 32.5);
+
+      // Ranking table
+      const head = [[
+        "Rank", "Kode", "Jenis", "Bank & Produk",
+        "W1xR1", "W2xR2", "W3xR3", "W4xR4", "W5xR5", "W6xR6", "Nilai Vi"
+      ]];
+      const body = sorted.map(r => [
+        `#${r.rank}`,
+        pdfText(r.alt.code),
+        pdfText(r.alt.type),
+        pdfText(`${r.alt.bank} - ${r.alt.product}`),
+        ...r.wr.map(v => fmtNum(v, 4)),
+        fmtNum(r.vi, 4)
+      ]);
+
+      doc.autoTable({
+        startY: 38,
+        margin: { top: 14, left: margin, right: margin, bottom: 13 },
+        showHead: "everyPage",
+        head,
+        body,
+        theme: "grid",
+        styles: {
+          font: "helvetica",
+          fontSize: 7.2,
+          cellPadding: { top: 1.45, right: 1.8, bottom: 1.45, left: 1.8 },
+          textColor: [30, 41, 59],
+          lineColor: [226, 232, 240],
+          lineWidth: 0.2,
+          valign: "middle"
+        },
+        headStyles: {
+          fillColor: [153, 27, 27],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+          fontSize: 7.3,
+          halign: "right",
+          cellPadding: { top: 2, right: 1.8, bottom: 2, left: 1.8 }
+        },
+        columnStyles: {
+          0: { cellWidth: 11, halign: "center", fontStyle: "bold" },
+          1: { cellWidth: 13, halign: "left", fontStyle: "bold" },
+          2: { cellWidth: 24, halign: "left", fontStyle: "bold" },
+          3: { cellWidth: 88, halign: "left" },
+          4: { cellWidth: 18.5, halign: "right" },
+          5: { cellWidth: 18.5, halign: "right" },
+          6: { cellWidth: 18.5, halign: "right" },
+          7: { cellWidth: 18.5, halign: "right" },
+          8: { cellWidth: 18.5, halign: "right" },
+          9: { cellWidth: 18.5, halign: "right" },
+          10: { cellWidth: 22, halign: "right", fontStyle: "bold" }
+        },
+        didParseCell(data) {
+          if (data.section === "head" && data.column.index <= 3) {
+            data.cell.styles.halign = data.column.index === 0 ? "center" : "left";
+          }
+          if (data.section === "body") {
+            const rowObj = sorted[data.row.index];
+            if (rowObj && rowObj.rank <= 3) {
+              data.cell.styles.fillColor = [254, 242, 242];
+            } else if (data.row.index % 2 === 1) {
+              data.cell.styles.fillColor = [248, 250, 252];
+            }
+            if (data.column.index === 0 && rowObj && rowObj.rank === 1) {
+              data.cell.styles.textColor = [185, 28, 28];
+            }
+            if (data.column.index === 2 && rowObj) {
+              if (rowObj.alt.type === "Digital") data.cell.styles.textColor = [153, 27, 27];
+              else if (rowObj.alt.type === "Syariah") data.cell.styles.textColor = [6, 95, 70];
+              else data.cell.styles.textColor = [51, 65, 85];
+            }
+            if (data.column.index === 10) {
+              data.cell.styles.fillColor = rowObj && rowObj.rank <= 3 ? [254, 226, 226] : [254, 242, 242];
+              data.cell.styles.textColor = [127, 29, 29];
+            }
+          }
+        }
+      });
+
+      // Footer on every page
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.25);
+        doc.line(margin, pageH - 9.5, pageW - margin, pageH - 9.5);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(6.8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(
+          "Sumber data: RIPLAY resmi masing-masing bank  |  Rumus: Vi = Sigma (Wj x rij)  |  Cost: C1, C2, C3, C5  |  Benefit: C4, C6",
+          margin, pageH - 6
+        );
+        doc.text(`Halaman ${i} dari ${totalPages}`, pageW - margin, pageH - 6, { align: "right" });
+      }
+
+      doc.save("Hasil_Peringkat_SAW_Bank_Mahasiswa.pdf");
+      showToast("File PDF peringkat SAW berhasil diunduh.", "success");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -1955,7 +2123,7 @@
         });
       });
       document.getElementById("sawFilterType").addEventListener("change", () => renderSawTab(computeSAW(computeAHP().weights)));
-      document.getElementById("exportCsvBtn").addEventListener("click", exportSawCsv);
+      document.getElementById("exportPdfBtn").addEventListener("click", exportSawPdf);
 
       // Sensitivity controls
       document.getElementById("sensCriterionSelect").addEventListener("change", (e) => {
