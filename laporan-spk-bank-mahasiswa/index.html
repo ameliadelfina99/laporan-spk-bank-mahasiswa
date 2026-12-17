@@ -9,6 +9,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -70,37 +71,41 @@
         </div>
 
         <!-- Desktop Nav -->
-        <nav class="hidden lg:flex items-center gap-1.5 bg-slate-50/80 p-1 rounded-xl border border-slate-200/80" aria-label="Navigasi Utama">
-          <button type="button" data-tab="dashboard" class="tab-btn active px-3 py-1.5 rounded-lg text-[13px] font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 hover:border-red-100 transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Menu Utama
+        <nav class="hidden xl:flex items-center gap-1 bg-slate-50/80 p-1 rounded-xl border border-slate-200/80" aria-label="Navigasi Utama">
+          <button type="button" data-tab="dashboard" class="tab-btn active px-2.5 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 hover:border-red-100 transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Menu Utama
           </button>
-          <button type="button" data-tab="data" class="tab-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 hover:border-red-100 transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="database" class="w-4 h-4"></i> Data RIPLAY (30)
+          <button type="button" data-tab="data" class="tab-btn px-2.5 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 hover:border-red-100 transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i> Data RIPLAY (30)
           </button>
-          <button type="button" data-tab="ahp" class="tab-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 hover:border-red-100 transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="scale" class="w-4 h-4"></i> Perhitungan AHP
+          <button type="button" data-tab="ahp" class="tab-btn px-2.5 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 hover:border-red-100 transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="scale" class="w-3.5 h-3.5"></i> Perhitungan AHP
           </button>
-          <button type="button" data-tab="saw" class="tab-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 hover:border-red-100 transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="calculator" class="w-4 h-4"></i> Perhitungan SAW
+          <button type="button" data-tab="saw" class="tab-btn px-2.5 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 hover:border-red-100 transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Perhitungan SAW
           </button>
-          <button type="button" data-tab="evaluasi" class="tab-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 hover:border-red-100 transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Evaluasi &amp; Sensitivitas
+          <button type="button" data-tab="evaluasi" class="tab-btn px-2.5 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 hover:border-red-100 transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Evaluasi &amp; Sensitivitas
+          </button>
+          <button type="button" data-tab="custom" class="tab-btn px-2.5 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 hover:border-red-100 transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Simulasi Mandiri
           </button>
         </nav>
 
         <!-- Mobile Menu Button -->
-        <button type="button" id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-700 border border-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition" aria-label="Buka menu">
+        <button type="button" id="mobileMenuBtn" class="xl:hidden p-2 rounded-lg text-slate-700 border border-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition" aria-label="Buka menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
       </div>
 
       <!-- Mobile Nav Drawer -->
-      <div id="mobileNav" class="hidden lg:hidden pb-3 pt-2 border-t border-slate-100 space-y-1">
+      <div id="mobileNav" class="hidden xl:hidden pb-3 pt-2 border-t border-slate-100 space-y-1">
         <button type="button" data-tab="dashboard" class="tab-btn active w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 transition">Menu Utama</button>
         <button type="button" data-tab="data" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 transition">Data RIPLAY (30)</button>
         <button type="button" data-tab="ahp" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 transition">Perhitungan AHP</button>
         <button type="button" data-tab="saw" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 transition">Perhitungan SAW</button>
         <button type="button" data-tab="evaluasi" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 transition">Evaluasi &amp; Sensitivitas</button>
+        <button type="button" data-tab="custom" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 border border-transparent hover:bg-red-50 hover:text-red-700 transition">Simulasi Mandiri</button>
       </div>
     </div>
   </header>
@@ -925,6 +930,196 @@
         <div id="evalSuitabilityBox" class="text-sm text-slate-700 space-y-2 leading-relaxed"></div>
       </div>
     </section>
+
+    <!-- ==================== TAB 6: SIMULASI MANDIRI (XLSX) ==================== -->
+    <section id="view-custom" class="view-section hidden space-y-6">
+      <!-- Intro Header -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="max-w-3xl">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700 bg-red-50 border border-red-100 px-3 py-1 rounded-full mb-2">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Studi Kasus Mandiri · AHP + SAW
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Buat Keputusan Sendiri dari File Excel (.xlsx)</h2>
+            <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+              Unduh template Excel, isi kriteria, perbandingan berpasangan <strong>AHP</strong>, dan data alternatif <strong>SAW</strong> sesuai studi kasus Anda (mendukung 2&ndash;15 kriteria &amp; 1 atau banyak responden), lalu unggah kembali untuk menghitung peringkat otomatis.
+            </p>
+          </div>
+          <button type="button" id="resetCustomBtn" class="hidden px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition self-start md:self-auto inline-flex items-center gap-1.5 shrink-0">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Data
+          </button>
+        </div>
+
+        <!-- 2-Step Action Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
+          <!-- Step 1: Download Template -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                <h3 class="text-sm font-bold text-slate-900">Unduh Template XLSX</h3>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                Template berisi 4 sheet siap isi: <code class="px-1 py-0.5 rounded bg-white border border-slate-200 text-slate-800">0_Panduan</code>, <code class="px-1 py-0.5 rounded bg-white border border-slate-200 text-slate-800">1_Kriteria</code>, <code class="px-1 py-0.5 rounded bg-white border border-slate-200 text-slate-800">2_Perbandingan_AHP</code>, dan <code class="px-1 py-0.5 rounded bg-white border border-slate-200 text-slate-800">3_Alternatif_SAW</code>.
+              </p>
+              <div class="grid grid-cols-2 gap-3 mb-4">
+                <label class="block">
+                  <span class="text-[11px] font-semibold text-slate-600 block mb-1">Jumlah Kriteria</span>
+                  <select id="tplCriteriaCount" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-red-500">
+                    <option value="2">2 Kriteria</option>
+                    <option value="3">3 Kriteria</option>
+                    <option value="4" selected>4 Kriteria (Contoh Laptop)</option>
+                    <option value="5">5 Kriteria</option>
+                    <option value="6">6 Kriteria</option>
+                    <option value="7">7 Kriteria</option>
+                    <option value="8">8 Kriteria</option>
+                    <option value="9">9 Kriteria</option>
+                    <option value="10">10 Kriteria</option>
+                  </select>
+                </label>
+                <label class="block">
+                  <span class="text-[11px] font-semibold text-slate-600 block mb-1">Kolom Responden AHP</span>
+                  <select id="tplRespCount" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-red-500">
+                    <option value="1">1 Responden</option>
+                    <option value="2">2 Responden</option>
+                    <option value="3" selected>3 Responden</option>
+                    <option value="5">5 Responden</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="downloadCustomTemplateBtn" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition inline-flex items-center gap-1.5 shadow-sm shadow-red-600/20">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Template XLSX
+              </button>
+              <button type="button" id="loadSampleCustomBtn" class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:border-red-200 hover:bg-red-50 hover:text-red-700 transition inline-flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Coba Contoh Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Upload Filled XLSX -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+              <h3 class="text-sm font-bold text-slate-900">Unggah File XLSX yang Sudah Diisi</h3>
+            </div>
+            <label id="customDropZone" for="customXlsxInput" class="flex-1 min-h-[128px] border-2 border-dashed border-slate-300 hover:border-red-400 hover:bg-red-50/40 rounded-xl bg-white p-5 flex flex-col items-center justify-center text-center cursor-pointer transition">
+              <div class="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center mb-2">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs font-semibold text-slate-800">Klik untuk memilih file atau seret &amp; lepas ke sini</p>
+              <p id="customFileMeta" class="text-[11px] text-slate-500 mt-1">Format didukung: .xlsx atau .xls · Mendukung pecahan (mis. 1/3) &amp; koma desimal</p>
+              <input type="file" id="customXlsxInput" accept=".xlsx,.xls" class="hidden" />
+            </label>
+            <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+              Semua file diproses langsung di browser Anda &mdash; data tidak dikirim ke server mana pun.
+            </p>
+          </div>
+        </div>
+
+        <!-- Validation / Warning Alert -->
+        <div id="customAlertBox" class="hidden mt-4 rounded-xl border p-4 text-xs leading-relaxed"></div>
+      </div>
+
+      <!-- Results Container (Shown after valid upload or sample) -->
+      <div id="customResults" class="hidden space-y-6">
+        <!-- Winner Spotlight Banner -->
+        <div class="bg-gradient-to-br from-[#7f1d1d] via-[#991b1b] to-[#dc2626] rounded-2xl p-6 text-white shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="min-w-0">
+              <span id="customSourceBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium bg-white/15 px-2.5 py-1 rounded-full text-red-50 mb-2"></span>
+              <h3 id="customCaseTitle" class="text-xl sm:text-2xl font-bold tracking-tight truncate"></h3>
+              <p id="customCaseSubtitle" class="text-xs sm:text-sm text-red-100 mt-1"></p>
+            </div>
+            <button type="button" id="exportCustomPdfBtn" class="px-4 py-2 rounded-lg bg-white text-red-700 text-xs font-bold hover:bg-red-50 transition inline-flex items-center gap-1.5 shadow-sm self-start lg:self-auto shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Hasil PDF
+            </button>
+          </div>
+          <div id="customWinnerCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-5"></div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Total Alternatif</p>
+            <p id="customKpiAlt" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">-</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Kandidat dievaluasi</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Jumlah Kriteria</p>
+            <p id="customKpiCrit" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">-</p>
+            <p id="customKpiCritSub" class="text-[11px] text-slate-500 mt-0.5">-</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Responden AHP</p>
+            <p id="customKpiResp" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">-</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Agregasi Geometric Mean</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Rasio Konsistensi (CR)</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <p id="customKpiCr" class="text-2xl font-bold text-slate-900 tabular-nums">-</p>
+              <span id="customKpiCrBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
+            </div>
+            <p id="customKpiCrSub" class="text-[11px] text-slate-500 mt-0.5">-</p>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h4 class="text-sm font-bold text-slate-900 mb-1">Bobot Prioritas Kriteria (AHP)</h4>
+            <p class="text-xs text-slate-500 mb-3">Persentase kepentingan tiap kriteria hasil normalisasi matriks berpasangan.</p>
+            <div class="h-64"><canvas id="chartCustomWeights"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h4 id="customRankChartTitle" class="text-sm font-bold text-slate-900 mb-1">Peringkat Alternatif (Nilai V<sub>i</sub> SAW)</h4>
+            <p class="text-xs text-slate-500 mb-3">Diurutkan dari nilai preferensi tertinggi (#1) ke terendah.</p>
+            <div class="h-64"><canvas id="chartCustomRank"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Detailed Tables with Subtabs -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap gap-4 border-b border-slate-200 pb-3 mb-4">
+            <button type="button" data-custom-stage="rank" class="subtab-btn active pb-2 text-sm text-slate-600 hover:text-red-700">Peringkat &amp; Terbobot (W&times;R)</button>
+            <button type="button" data-custom-stage="ahp" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-red-700">Hasil AHP (Bobot &amp; CR)</button>
+            <button type="button" data-custom-stage="norm" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-red-700">Normalisasi SAW (R)</button>
+            <button type="button" data-custom-stage="matrix" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-red-700">Matriks Keputusan (X)</button>
+          </div>
+
+          <div id="custom-stage-rank" class="custom-stage table-wrap">
+            <table id="customRankTable" class="w-full text-right text-xs tabular-nums"></table>
+          </div>
+
+          <div id="custom-stage-ahp" class="custom-stage hidden space-y-5">
+            <div>
+              <h5 class="text-xs font-bold text-slate-800 mb-2">Bobot Kriteria &amp; Uji Konsistensi</h5>
+              <div class="table-wrap">
+                <table id="customAhpWeightsTable" class="w-full text-xs tabular-nums"></table>
+              </div>
+              <div id="customAhpStats" class="mt-3 flex flex-wrap gap-3 text-xs text-slate-700"></div>
+            </div>
+            <div>
+              <h5 class="text-xs font-bold text-slate-800 mb-2">Matriks Perbandingan Berpasangan (Geometric Mean)</h5>
+              <div class="table-wrap">
+                <table id="customAhpMatrixTable" class="w-full text-right text-xs tabular-nums"></table>
+              </div>
+            </div>
+          </div>
+
+          <div id="custom-stage-norm" class="custom-stage hidden table-wrap">
+            <table id="customNormTable" class="w-full text-right text-xs tabular-nums"></table>
+          </div>
+
+          <div id="custom-stage-matrix" class="custom-stage hidden table-wrap">
+            <table id="customMatrixTable" class="w-full text-right text-xs tabular-nums"></table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
@@ -1125,17 +1320,35 @@
     }
     const saved = loadSaved();
 
+    const CUSTOM_STORAGE_KEY = "spk_bank_mahasiswa_custom_v1";
+    function loadSavedCustom() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return null;
+    }
+
     let state = {
       activeTab: "dashboard",
       activeSawStage: "rank",
+      activeCustomStage: "rank",
       alternatives: saved?.alternatives || JSON.parse(JSON.stringify(DEFAULT_ALTERNATIVES)),
       respondents: saved?.respondents || EXCEL_5_RESP.map(r => [...r]),
       respLog: saved?.respLog || JSON.parse(JSON.stringify(DEFAULT_RESP_LOG)),
       sensTargetIdx: 0,
       sensWeight: 0.3847,
       sensMode: "baseline",
-      charts: { top10: null, bankType: null, ahpWeights: null }
+      custom: loadSavedCustom(),
+      charts: { top10: null, bankType: null, ahpWeights: null, customWeights: null, customRank: null }
     };
+
+    function persistCustom() {
+      try {
+        if (state.custom) localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(state.custom));
+        else localStorage.removeItem(CUSTOM_STORAGE_KEY);
+      } catch (_) {}
+    }
 
     function persist() {
       try {
@@ -1272,6 +1485,7 @@
       renderAhpTab(ahp);
       renderSawTab(saw);
       renderEvaluasiTab(ahp, saw, sensWeights, sensSaw);
+      renderCustomTab();
 
       if (window.lucide) window.lucide.createIcons();
     }
@@ -1784,6 +1998,7 @@
       state.activeTab = tabId;
       document.querySelectorAll(".view-section").forEach(sec => sec.classList.add("hidden"));
       document.getElementById(`view-${tabId}`).classList.remove("hidden");
+      document.getElementById("statusBanner").classList.toggle("hidden", tabId === "custom");
       document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabId));
       document.getElementById("mobileNav").classList.add("hidden");
       renderAll();
@@ -2007,6 +2222,909 @@
       showToast("File PDF peringkat SAW berhasil diunduh.", "success");
     }
 
+    // ==================== SIMULASI MANDIRI (CUSTOM XLSX AHP + SAW) ====================
+    const SAATY_RI = {
+      1: 0, 2: 0, 3: 0.58, 4: 0.90, 5: 1.12, 6: 1.24, 7: 1.32,
+      8: 1.41, 9: 1.45, 10: 1.49, 11: 1.51, 12: 1.48, 13: 1.56, 14: 1.57, 15: 1.59
+    };
+
+    function getSampleCustomData() {
+      return {
+        title: "Pemilihan Laptop Kuliah (Contoh)",
+        fileName: "Contoh bawaan aplikasi",
+        loadedAt: new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date()),
+        criteria: [
+          { code: "C1", name: "Harga Laptop", type: "Cost", unit: "Juta Rp", note: "Semakin murah semakin baik" },
+          { code: "C2", name: "Performa CPU/RAM", type: "Benefit", unit: "Skor 1-10", note: "Semakin tinggi semakin baik" },
+          { code: "C3", name: "Daya Tahan Baterai", type: "Benefit", unit: "Jam", note: "Pemakaian normal" },
+          { code: "C4", name: "Lama Garansi", type: "Benefit", unit: "Tahun", note: "Garansi resmi Indonesia" }
+        ],
+        pairs: [
+          { a: "C1", b: "C2", values: [2, 2, 1] },
+          { a: "C1", b: "C3", values: [3, 4, 3] },
+          { a: "C1", b: "C4", values: [5, 5, 4] },
+          { a: "C2", b: "C3", values: [2, 2, 3] },
+          { a: "C2", b: "C4", values: [4, 3, 4] },
+          { a: "C3", b: "C4", values: [2, 2, 2] }
+        ],
+        alternatives: [
+          { code: "A1", name: "ASUS Vivobook 14", category: "Ultrabook", values: [7.8, 7.5, 7, 2] },
+          { code: "A2", name: "Lenovo IdeaPad Slim 3", category: "Ultrabook", values: [8.2, 8.0, 9, 2] },
+          { code: "A3", name: "Acer Aspire 5", category: "All-Rounder", values: [7.2, 7.0, 6.5, 1] },
+          { code: "A4", name: "HP Pavilion Aero 13", category: "Ultraportable", values: [11.5, 8.5, 10, 2] },
+          { code: "A5", name: "MacBook Air M1", category: "Ultrabook", values: [11.9, 9.0, 15, 1] }
+        ],
+        activeRespCount: 3,
+        warnings: []
+      };
+    }
+
+    function parseRatioValue(val) {
+      if (val === null || val === undefined || val === "") return null;
+      if (typeof val === "number") return Number.isFinite(val) && val > 0 ? val : NaN;
+      const s = String(val).trim().replace(/,/g, ".");
+      if (!s) return null;
+      if (s.includes("/")) {
+        const parts = s.split("/").map(p => Number(p.trim()));
+        if (parts.length !== 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1]) || parts[0] <= 0 || parts[1] <= 0) return NaN;
+        return parts[0] / parts[1];
+      }
+      const n = Number(s);
+      return Number.isFinite(n) && n > 0 ? n : NaN;
+    }
+
+    function parseMetricValue(val) {
+      if (val === null || val === undefined || val === "") return null;
+      if (typeof val === "number") return Number.isFinite(val) ? val : NaN;
+      let s = String(val).trim().replace(/^rp\.?\s*/i, "").replace(/\s+/g, "");
+      if (!s) return null;
+      if (s.includes(".") && s.includes(",")) {
+        s = s.replace(/\./g, "").replace(/,/g, ".");
+      } else if (s.includes(",")) {
+        s = s.replace(/,/g, ".");
+      }
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function fmtRawCustom(v) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return Math.round(v).toLocaleString("id-ID");
+      return Number(v.toFixed(4)).toLocaleString("id-ID", { maximumFractionDigits: 4 });
+    }
+
+    function showCustomAlert(tone, messages) {
+      const box = document.getElementById("customAlertBox");
+      if (!messages || !messages.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const styles = tone === "error"
+        ? "bg-rose-50 border-rose-200 text-rose-900"
+        : "bg-amber-50 border-amber-200 text-amber-900";
+      const heading = tone === "error" ? "Gagal memproses file Excel:" : "Catatan / Peringatan:";
+      box.className = `mt-4 rounded-xl border p-4 text-xs leading-relaxed ${styles}`;
+      const shown = messages.slice(0, 20);
+      const extra = messages.length > 20 ? `<li>&hellip;dan ${messages.length - 20} pesan lainnya.</li>` : "";
+      box.innerHTML = `
+        <p class="font-bold mb-1">${esc(heading)}</p>
+        <ul class="list-disc pl-5 space-y-0.5">${shown.map(m => `<li>${esc(m)}</li>`).join("")}${extra}</ul>
+      `;
+    }
+
+    function downloadCustomTemplate() {
+      if (!window.XLSX) {
+        showToast("Pustaka Excel (SheetJS) gagal dimuat. Periksa koneksi internet.", "error");
+        return;
+      }
+      const nCrit = Math.max(2, Math.min(15, Number(document.getElementById("tplCriteriaCount").value) || 4));
+      const nResp = Math.max(1, Math.min(20, Number(document.getElementById("tplRespCount").value) || 3));
+      const useSample = (nCrit === 4);
+      const sample = getSampleCustomData();
+
+      const wb = window.XLSX.utils.book_new();
+
+      // Sheet 0: Panduan
+      const panduanRows = [
+        ["TEMPLATE SPK MANDIRI — METODE AHP & SAW", ""],
+        ["Judul_Studi_Kasus", useSample ? "Pemilihan Laptop Kuliah" : `Studi Kasus SPK (${nCrit} Kriteria)`],
+        ["", ""],
+        ["LANGKAH PENGISIAN:", ""],
+        ["1", "Ubah sel B2 di atas sesuai judul studi kasus Anda (opsional)."],
+        ["2", "Buka sheet '1_Kriteria': isi Kode (C1, C2, ...), Nama Kriteria, dan Atribut ('Cost' atau 'Benefit'). Mendukung 2 sampai 15 kriteria."],
+        ["3", "Buka sheet '2_Perbandingan_AHP': isi perbandingan berpasangan skala Saaty (1-9) di kolom Resp_1, Resp_2, dst. Boleh tulis pecahan seperti 1/3 atau desimal 0,333. Jika lebih dari 1 responden, sistem menghitung Geometric Mean otomatis. Kosongkan kolom responden yang tidak dipakai, atau tambah kolom baru."],
+        ["4", "Buka sheet '3_Alternatif_SAW': isi Kode (A1, A2, ...), Nama Alternatif, Kategori (opsional), dan nilai angka tiap kriteria (tanpa simbol 'Rp' atau titik pemisah ribuan). PENTING: nilai kriteria Cost harus > 0 (jika ada nilai 0, ubah dulu ke skala positif mis. 1-5)."],
+        ["5", "Simpan file (.xlsx), lalu unggah pada menu 'Simulasi Mandiri' di website."],
+        ["", ""],
+        ["SKALA PERBANDINGAN SAATY (AHP):", "Arti (jika A dibandingkan B)"],
+        ["1", "A dan B sama penting"],
+        ["3", "A sedikit lebih penting dari B"],
+        ["5", "A lebih penting dari B"],
+        ["7", "A sangat lebih penting dari B"],
+        ["9", "A mutlak lebih penting dari B"],
+        ["2, 4, 6, 8", "Nilai tengah di antara dua pertimbangan"],
+        ["1/3, 1/5, dst.", "Kebalikan (B lebih penting daripada A)"]
+      ];
+      const ws0 = window.XLSX.utils.aoa_to_sheet(panduanRows);
+      ws0["!cols"] = [{ wch: 36 }, { wch: 90 }];
+      window.XLSX.utils.book_append_sheet(wb, ws0, "0_Panduan");
+
+      // Sheet 1: Kriteria
+      const critList = useSample
+        ? sample.criteria
+        : Array.from({ length: nCrit }, (_, i) => ({
+            code: `C${i + 1}`,
+            name: `Kriteria ${i + 1}`,
+            type: i === 0 ? "Cost" : "Benefit",
+            unit: "Skala 1-5",
+            note: ""
+          }));
+      const critRows = [
+        ["Kode", "Nama Kriteria", "Atribut", "Satuan", "Keterangan"],
+        ...critList.map(c => [c.code, c.name, c.type, c.unit, c.note])
+      ];
+      const ws1 = window.XLSX.utils.aoa_to_sheet(critRows);
+      ws1["!cols"] = [{ wch: 10 }, { wch: 28 }, { wch: 12 }, { wch: 14 }, { wch: 36 }];
+      window.XLSX.utils.book_append_sheet(wb, ws1, "1_Kriteria");
+
+      // Sheet 2: Perbandingan AHP
+      const respHeaders = Array.from({ length: nResp }, (_, i) => `Resp_${i + 1}`);
+      const ahpRows = [["Kriteria_A", "Kriteria_B", ...respHeaders, "Keterangan"]];
+      for (let i = 0; i < critList.length; i++) {
+        for (let j = i + 1; j < critList.length; j++) {
+          const ca = critList[i];
+          const cb = critList[j];
+          const sp = useSample ? sample.pairs.find(p => p.a === ca.code && p.b === cb.code) : null;
+          const vals = Array.from({ length: nResp }, (_, r) => {
+            if (sp && r < sp.values.length) return sp.values[r];
+            return 1;
+          });
+          ahpRows.push([ca.code, cb.code, ...vals, `${ca.name} vs ${cb.name}`]);
+        }
+      }
+      const ws2 = window.XLSX.utils.aoa_to_sheet(ahpRows);
+      ws2["!cols"] = [{ wch: 12 }, { wch: 12 }, ...Array(nResp).fill({ wch: 11 }), { wch: 38 }];
+      window.XLSX.utils.book_append_sheet(wb, ws2, "2_Perbandingan_AHP");
+
+      // Sheet 3: Alternatif SAW
+      const altHeader = ["Kode", "Nama Alternatif", "Kategori", ...critList.map(c => c.code)];
+      const altBody = useSample
+        ? sample.alternatives.map(a => [a.code, a.name, a.category, ...a.values])
+        : Array.from({ length: 4 }, (_, i) => [
+            `A${i + 1}`,
+            `Alternatif ${i + 1}`,
+            "Umum",
+            ...Array.from({ length: nCrit }, (__, j) => ((i + j) % 5) + 1)
+          ]);
+      const ws3 = window.XLSX.utils.aoa_to_sheet([altHeader, ...altBody]);
+      ws3["!cols"] = [{ wch: 10 }, { wch: 28 }, { wch: 16 }, ...Array(nCrit).fill({ wch: 12 })];
+      window.XLSX.utils.book_append_sheet(wb, ws3, "3_Alternatif_SAW");
+
+      const fileName = useSample
+        ? "Template_SPK_AHP_SAW_Mandiri_Contoh.xlsx"
+        : `Template_SPK_AHP_SAW_${nCrit}Kriteria_${nResp}Resp.xlsx`;
+      window.XLSX.writeFile(wb, fileName);
+      showToast(`Template ${fileName} berhasil diunduh.`, "success");
+    }
+
+    function parseCustomWorkbook(wb, fileName) {
+      const errors = [];
+      const warnings = [];
+      const normKey = (s) => String(s ?? "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      const findSheet = (candidates) => {
+        const wanted = candidates.map(normKey);
+        const foundName = wb.SheetNames.find(name => wanted.includes(normKey(name)));
+        return foundName ? wb.Sheets[foundName] : null;
+      };
+      const sheetToAoa = (ws) => window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", blankrows: false });
+
+      // Optional title from 0_Panduan
+      let title = String(fileName || "Studi Kasus Mandiri").replace(/\.(xlsx|xls)$/i, "").replace(/[_-]+/g, " ").trim() || "Studi Kasus Mandiri";
+      const wsGuide = findSheet(["0_Panduan", "Panduan", "Info"]);
+      if (wsGuide) {
+        const rows = sheetToAoa(wsGuide);
+        for (const r of rows) {
+          if (normKey(r[0]).includes("judul") && String(r[1] ?? "").trim()) {
+            title = String(r[1]).trim();
+            break;
+          }
+        }
+      }
+
+      // 1. Parse Kriteria
+      const wsCrit = findSheet(["1_Kriteria", "Kriteria", "Criteria"]);
+      const wsAhp = findSheet(["2_Perbandingan_AHP", "Perbandingan_AHP", "AHP", "Perbandingan"]);
+      const wsAlt = findSheet(["3_Alternatif_SAW", "Alternatif_SAW", "Alternatif", "SAW", "Data"]);
+
+      if (!wsCrit) errors.push("Sheet '1_Kriteria' tidak ditemukan. Gunakan template XLSX resmi dari tombol di atas.");
+      if (!wsAhp) errors.push("Sheet '2_Perbandingan_AHP' tidak ditemukan.");
+      if (!wsAlt) errors.push("Sheet '3_Alternatif_SAW' tidak ditemukan.");
+      if (errors.length) return { errors };
+
+      const critRows = sheetToAoa(wsCrit);
+      if (critRows.length < 2) return { errors: ["Sheet '1_Kriteria' kosong. Minimal isi 2 kriteria."] };
+      const cHead = critRows[0].map(normKey);
+      const idxCCode = cHead.findIndex(h => ["kode", "code", "id"].includes(h));
+      const idxCName = cHead.findIndex(h => ["namakriteria", "nama", "kriteria", "name"].includes(h));
+      const idxCType = cHead.findIndex(h => ["atribut", "tipe", "type", "jenis", "sifat"].includes(h));
+      const idxCUnit = cHead.findIndex(h => ["satuan", "unit"].includes(h));
+      const idxCNote = cHead.findIndex(h => ["keterangan", "catatan", "deskripsi", "note"].includes(h));
+
+      if (idxCCode < 0 || idxCName < 0 || idxCType < 0) {
+        return { errors: ["Header sheet '1_Kriteria' harus memiliki kolom 'Kode', 'Nama Kriteria', dan 'Atribut'."] };
+      }
+
+      const criteria = [];
+      const seenCodes = new Set();
+      for (let i = 1; i < critRows.length; i++) {
+        const row = critRows[i];
+        const code = String(row[idxCCode] ?? "").trim();
+        const name = String(row[idxCName] ?? "").trim();
+        const rawType = String(row[idxCType] ?? "").trim().toLowerCase();
+        if (!code && !name && !rawType) continue;
+        if (!code) { errors.push(`Sheet '1_Kriteria' baris ${i + 1}: Kode kriteria kosong.`); continue; }
+        const codeKey = code.toUpperCase();
+        if (seenCodes.has(codeKey)) { errors.push(`Sheet '1_Kriteria' baris ${i + 1}: Kode '${code}' duplikat.`); continue; }
+        let type = "";
+        if (rawType.startsWith("cost") || rawType === "biaya") type = "Cost";
+        else if (rawType.startsWith("ben") || rawType === "keuntungan") type = "Benefit";
+        else { errors.push(`Sheet '1_Kriteria' baris ${i + 1}: Atribut '${row[idxCType]}' harus 'Cost' atau 'Benefit'.`); continue; }
+        seenCodes.add(codeKey);
+        criteria.push({
+          code: codeKey,
+          name: name || codeKey,
+          type,
+          unit: idxCUnit >= 0 ? String(row[idxCUnit] ?? "").trim() : "",
+          note: idxCNote >= 0 ? String(row[idxCNote] ?? "").trim() : ""
+        });
+      }
+      if (!errors.length && criteria.length < 2) errors.push("Minimal dibutuhkan 2 kriteria pada sheet '1_Kriteria'.");
+      if (criteria.length > 15) errors.push("Maksimal 15 kriteria didukung (sesuai tabel Random Index Saaty).");
+      if (errors.length) return { errors };
+
+      const codeToIdx = new Map(criteria.map((c, i) => [c.code, i]));
+      const extractCode = (raw) => {
+        const s = String(raw ?? "").trim().toUpperCase();
+        if (codeToIdx.has(s)) return s;
+        const tok = s.split(/[\s\-–—:(]/)[0];
+        return codeToIdx.has(tok) ? tok : "";
+      };
+
+      // 2. Parse Perbandingan AHP
+      const ahpRows = sheetToAoa(wsAhp);
+      if (ahpRows.length < 2) return { errors: ["Sheet '2_Perbandingan_AHP' kosong."] };
+      const aHead = ahpRows[0].map(normKey);
+      const idxA = aHead.findIndex(h => ["kriteriaa", "kriteria1", "a", "dari"].includes(h));
+      const idxB = aHead.findIndex(h => ["kriteriab", "kriteria2", "b", "ke"].includes(h));
+      if (idxA < 0 || idxB < 0) {
+        return { errors: ["Header sheet '2_Perbandingan_AHP' harus memiliki kolom 'Kriteria_A' dan 'Kriteria_B'."] };
+      }
+      const ignoreCols = new Set([idxA, idxB]);
+      const respColIndices = [];
+      for (let c = 0; c < aHead.length; c++) {
+        if (ignoreCols.has(c)) continue;
+        const h = aHead[c];
+        if (!h || ["keterangan", "catatan", "note", "no", "geomean", "ratarata", "avg"].includes(h)) continue;
+        respColIndices.push(c);
+      }
+      if (!respColIndices.length) {
+        return { errors: ["Tidak ditemukan kolom responden pada sheet '2_Perbandingan_AHP' (mis. Resp_1)."] };
+      }
+
+      const pairMap = new Map();
+      const activeRespSet = new Set();
+      for (let i = 1; i < ahpRows.length; i++) {
+        const row = ahpRows[i];
+        const rawA = row[idxA];
+        const rawB = row[idxB];
+        if (!String(rawA ?? "").trim() && !String(rawB ?? "").trim()) continue;
+        const ca = extractCode(rawA);
+        const cb = extractCode(rawB);
+        if (!ca || !cb) {
+          errors.push(`Sheet '2_Perbandingan_AHP' baris ${i + 1}: Kode kriteria '${rawA}' atau '${rawB}' tidak ada di '1_Kriteria'.`);
+          continue;
+        }
+        if (ca === cb) continue;
+        const vals = [];
+        for (const rc of respColIndices) {
+          const parsed = parseRatioValue(row[rc]);
+          if (parsed === null) continue;
+          if (Number.isNaN(parsed)) {
+            errors.push(`Sheet '2_Perbandingan_AHP' baris ${i + 1} kolom '${ahpRows[0][rc]}': Nilai '${row[rc]}' tidak valid (harus angka/pecahan positif, mis. 3 atau 1/3).`);
+            continue;
+          }
+          vals.push(parsed);
+          activeRespSet.add(rc);
+        }
+        if (vals.length) {
+          const ia = codeToIdx.get(ca);
+          const ib = codeToIdx.get(cb);
+          if (ia < ib) {
+            pairMap.set(`${ia}-${ib}`, { a: ca, b: cb, values: vals });
+          } else {
+            pairMap.set(`${ib}-${ia}`, { a: cb, b: ca, values: vals.map(v => 1 / v) });
+          }
+        }
+      }
+      if (errors.length) return { errors };
+
+      const pairs = [];
+      const missingPairs = [];
+      for (let i = 0; i < criteria.length; i++) {
+        for (let j = i + 1; j < criteria.length; j++) {
+          const key = `${i}-${j}`;
+          if (pairMap.has(key)) {
+            pairs.push(pairMap.get(key));
+          } else {
+            pairs.push({ a: criteria[i].code, b: criteria[j].code, values: [1] });
+            missingPairs.push(`${criteria[i].code} vs ${criteria[j].code}`);
+          }
+        }
+      }
+      if (missingPairs.length) {
+        const preview = missingPairs.slice(0, 6).join(", ") + (missingPairs.length > 6 ? `, (+${missingPairs.length - 6} lainnya)` : "");
+        warnings.push(`Pasangan perbandingan berikut kosong sehingga diasumsikan bernilai 1 (sama penting): ${preview}.`);
+      }
+
+      // 3. Parse Alternatif SAW
+      const altRows = sheetToAoa(wsAlt);
+      if (altRows.length < 2) return { errors: ["Sheet '3_Alternatif_SAW' kosong. Minimal isi 2 alternatif."] };
+      const altHeadRaw = altRows[0].map(h => String(h ?? "").trim());
+      const altHeadNorm = altHeadRaw.map(normKey);
+      const idxACode = altHeadNorm.findIndex(h => ["kode", "code", "id"].includes(h));
+      const idxAName = altHeadNorm.findIndex(h => ["namaalternatif", "nama", "alternatif", "name"].includes(h));
+      const idxACat = altHeadNorm.findIndex(h => ["kategori", "jenis", "category", "tipe"].includes(h));
+
+      if (idxACode < 0 || idxAName < 0) {
+        return { errors: ["Header sheet '3_Alternatif_SAW' harus memiliki kolom 'Kode' dan 'Nama Alternatif'."] };
+      }
+
+      const critColIndices = criteria.map(c => {
+        const cUpper = c.code.toUpperCase();
+        const idx = altHeadRaw.findIndex(raw => {
+          const u = raw.toUpperCase();
+          if (u === cUpper) return true;
+          const tok = u.split(/[\s\-–—:(]/)[0];
+          return tok === cUpper;
+        });
+        if (idx < 0) errors.push(`Kolom kriteria '${c.code}' tidak ditemukan di header sheet '3_Alternatif_SAW'.`);
+        return idx;
+      });
+      if (errors.length) return { errors };
+
+      const alternatives = [];
+      for (let i = 1; i < altRows.length; i++) {
+        const row = altRows[i];
+        const code = String(row[idxACode] ?? "").trim();
+        const name = String(row[idxAName] ?? "").trim();
+        if (!code && !name) continue;
+        if (!name) { errors.push(`Sheet '3_Alternatif_SAW' baris ${i + 1}: Nama Alternatif kosong.`); continue; }
+        const values = [];
+        let rowOk = true;
+        for (let j = 0; j < criteria.length; j++) {
+          const rawVal = row[critColIndices[j]];
+          const parsed = parseMetricValue(rawVal);
+          if (parsed === null || Number.isNaN(parsed)) {
+            errors.push(`Sheet '3_Alternatif_SAW' baris ${i + 1} (${code || name}) kolom ${criteria[j].code}: Nilai '${rawVal}' harus berupa angka.`);
+            rowOk = false;
+            continue;
+          }
+          if (criteria[j].type === "Cost" && parsed <= 0) {
+            errors.push(`Sheet '3_Alternatif_SAW' baris ${i + 1} (${code || name}) kolom ${criteria[j].code}: Kriteria Cost tidak boleh <= 0 (ubah 0 ke skala positif mis. 1-5).`);
+            rowOk = false;
+            continue;
+          }
+          if (criteria[j].type === "Benefit" && parsed < 0) {
+            errors.push(`Sheet '3_Alternatif_SAW' baris ${i + 1} (${code || name}) kolom ${criteria[j].code}: Kriteria Benefit tidak boleh negatif.`);
+            rowOk = false;
+            continue;
+          }
+          values.push(parsed);
+        }
+        if (rowOk) {
+          alternatives.push({
+            code: code || `A${alternatives.length + 1}`,
+            name,
+            category: idxACat >= 0 ? String(row[idxACat] ?? "").trim() : "",
+            values
+          });
+        }
+      }
+      if (!errors.length && alternatives.length < 2) errors.push("Minimal dibutuhkan 2 alternatif valid pada sheet '3_Alternatif_SAW'.");
+      if (errors.length) return { errors };
+
+      // Ensure Benefit columns are not all zero
+      for (let j = 0; j < criteria.length; j++) {
+        if (criteria[j].type === "Benefit" && alternatives.every(a => a.values[j] === 0)) {
+          errors.push(`Semua nilai kriteria Benefit '${criteria[j].code}' bernilai 0 sehingga tidak dapat dinormalisasi.`);
+        }
+      }
+      if (errors.length) return { errors };
+
+      return {
+        data: {
+          title,
+          fileName,
+          loadedAt: new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date()),
+          criteria,
+          pairs,
+          alternatives,
+          activeRespCount: activeRespSet.size,
+          warnings
+        }
+      };
+    }
+
+    function computeCustomCase(data) {
+      const n = data.criteria.length;
+      const codeToIdx = new Map(data.criteria.map((c, i) => [c.code, i]));
+
+      // AHP
+      const matrix = Array.from({ length: n }, () => Array(n).fill(1));
+      for (const p of data.pairs) {
+        const i = codeToIdx.get(p.a);
+        const j = codeToIdx.get(p.b);
+        if (i === undefined || j === undefined || i === j) continue;
+        const vals = (p.values || []).filter(v => Number.isFinite(v) && v > 0);
+        const gm = vals.length ? Math.pow(vals.reduce((acc, v) => acc * v, 1), 1 / vals.length) : 1;
+        matrix[i][j] = gm;
+        matrix[j][i] = 1 / gm;
+      }
+
+      const colSums = Array(n).fill(0);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) colSums[j] += matrix[i][j];
+      const normAhp = matrix.map(row => row.map((v, j) => v / colSums[j]));
+      const weights = normAhp.map(row => row.reduce((a, b) => a + b, 0) / n);
+      const aw = matrix.map(row => row.reduce((acc, v, j) => acc + v * weights[j], 0));
+      const lambdas = aw.map((v, i) => v / weights[i]);
+      const lambdaMax = lambdas.reduce((a, b) => a + b, 0) / n;
+      const ci = n > 1 ? (lambdaMax - n) / (n - 1) : 0;
+      const ri = SAATY_RI[n] ?? 1.59;
+      const cr = ri > 0 ? Math.max(0, ci / ri) : 0;
+      const valid = cr <= 0.10;
+
+      const weightRanks = weights.map(w => {
+        let better = 0;
+        for (let k = 0; k < n; k++) if (weights[k] > w + 1e-12) better++;
+        return better + 1;
+      });
+
+      // SAW
+      const X = data.alternatives.map(a => a.values);
+      const mins = Array(n).fill(Infinity);
+      const maxs = Array(n).fill(-Infinity);
+      X.forEach(row => {
+        for (let j = 0; j < n; j++) {
+          if (row[j] < mins[j]) mins[j] = row[j];
+          if (row[j] > maxs[j]) maxs[j] = row[j];
+        }
+      });
+      const R = X.map(row => row.map((v, j) =>
+        data.criteria[j].type === "Cost" ? (v > 0 ? mins[j] / v : 0) : (maxs[j] > 0 ? v / maxs[j] : 0)
+      ));
+      const wr = R.map(row => row.map((r, j) => r * weights[j]));
+      const scores = wr.map(row => row.reduce((a, b) => a + b, 0));
+      const ranks = scores.map(s => {
+        let better = 0;
+        for (let k = 0; k < scores.length; k++) if (scores[k] > s + 1e-12) better++;
+        return better + 1;
+      });
+      const rows = data.alternatives.map((alt, idx) => ({ idx, alt, x: X[idx], r: R[idx], wr: wr[idx], vi: scores[idx], rank: ranks[idx] }));
+      const sorted = [...rows].sort((a, b) => a.rank - b.rank || b.vi - a.vi);
+
+      return {
+        ahp: { matrix, colSums, normAhp, weights, weightRanks, lambdaMax, ci, ri, cr, valid },
+        saw: { X, mins, maxs, R, wr, scores, ranks, rows, sorted }
+      };
+    }
+
+    function renderCustomTab() {
+      const data = state.custom;
+      const resultsEl = document.getElementById("customResults");
+      const resetBtn = document.getElementById("resetCustomBtn");
+      const fileMeta = document.getElementById("customFileMeta");
+
+      if (!data) {
+        resultsEl.classList.add("hidden");
+        resetBtn.classList.add("hidden");
+        fileMeta.textContent = "Format didukung: .xlsx atau .xls · Mendukung pecahan (mis. 1/3) & koma desimal";
+        if (state.charts.customWeights) { state.charts.customWeights.destroy(); state.charts.customWeights = null; }
+        if (state.charts.customRank) { state.charts.customRank.destroy(); state.charts.customRank = null; }
+        return;
+      }
+
+      const { ahp, saw } = computeCustomCase(data);
+      resultsEl.classList.remove("hidden");
+      resetBtn.classList.remove("hidden");
+      fileMeta.innerHTML = `<strong class="text-emerald-700">${esc(data.fileName)}</strong> · Dimuat ${esc(data.loadedAt)}`;
+
+      // Warnings (including CR > 0.10)
+      const warns = [...(data.warnings || [])];
+      if (!ahp.valid) {
+        warns.unshift(`Rasio Konsistensi (CR = ${fmtNum(ahp.cr, 4)}) melebihi batas 0,10. Disarankan meninjau ulang nilai perbandingan pada sheet '2_Perbandingan_AHP' lalu unggah kembali.`);
+      }
+      showCustomAlert(warns.length ? "warn" : "none", warns);
+
+      // Spotlight
+      const winners = saw.sorted.filter(r => r.rank === 1);
+      const hasCat = data.alternatives.some(a => a.category);
+      document.getElementById("customSourceBadge").innerHTML = `<i data-lucide="file-check-2" class="w-3.5 h-3.5"></i> ${esc(data.fileName)}`;
+      document.getElementById("customCaseTitle").textContent = data.title;
+      document.getElementById("customCaseSubtitle").textContent =
+        `Rekomendasi terbaik berdasarkan ${data.criteria.length} kriteria AHP dan ${data.alternatives.length} alternatif SAW${winners.length > 1 ? " (peringkat #1 imbang)" : ""}.`;
+
+      document.getElementById("customWinnerCards").innerHTML = winners.map(w => `
+        <div class="rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-red-100">Peringkat #1 · ${esc(w.alt.code)}${w.alt.category ? " · " + esc(w.alt.category) : ""}</span>
+            <p class="text-base font-bold text-white truncate mt-0.5">${esc(w.alt.name)}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-[10px] text-red-100 block">Nilai V<sub>i</sub></span>
+            <span class="text-xl font-extrabold text-white tabular-nums">${fmtNum(w.vi, 4)}</span>
+          </div>
+        </div>
+      `).join("");
+
+      // KPIs
+      const costCount = data.criteria.filter(c => c.type === "Cost").length;
+      const benCount = data.criteria.length - costCount;
+      document.getElementById("customKpiAlt").textContent = String(data.alternatives.length);
+      document.getElementById("customKpiCrit").textContent = String(data.criteria.length);
+      document.getElementById("customKpiCritSub").textContent = `${costCount} Cost · ${benCount} Benefit`;
+      document.getElementById("customKpiResp").textContent = String(data.activeRespCount || 0);
+      document.getElementById("customKpiCr").textContent = fmtNum(ahp.cr, 4);
+      const crBadge = document.getElementById("customKpiCrBadge");
+      crBadge.textContent = ahp.valid ? "Konsisten" : "Tidak Konsisten";
+      crBadge.className = ahp.valid
+        ? "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800"
+        : "px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800";
+      document.getElementById("customKpiCrSub").textContent = data.criteria.length <= 2
+        ? "n <= 2 selalu konsisten (RI = 0)"
+        : `λ max = ${fmtNum(ahp.lambdaMax, 4)} · RI = ${fmtNum(ahp.ri, 2)}`;
+
+      // Tables
+      const critHeaders = data.criteria.map((c, i) => `<th class="px-2 py-2.5 whitespace-nowrap">W${i + 1}&times;R${i + 1}<br><span class="font-normal text-[10px] text-red-100">${esc(c.code)}</span></th>`).join("");
+      document.getElementById("customRankTable").innerHTML = `
+        <thead>
+          <tr class="bg-red-800 text-white">
+            <th class="px-2.5 py-2.5 text-center">Rank</th>
+            <th class="px-2.5 py-2.5 text-left">Kode</th>
+            ${hasCat ? '<th class="px-2.5 py-2.5 text-left">Kategori</th>' : ""}
+            <th class="px-2.5 py-2.5 text-left">Nama Alternatif</th>
+            ${critHeaders}
+            <th class="px-2.5 py-2.5 bg-red-900">Nilai V<sub>i</sub></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          ${saw.sorted.map(r => `
+            <tr class="${r.rank <= 3 ? "bg-red-50/40" : "hover:bg-slate-50"}">
+              <td class="px-2.5 py-2 text-center font-bold ${r.rank === 1 ? "text-red-700" : "text-slate-700"}">#${r.rank}</td>
+              <td class="px-2.5 py-2 text-left font-bold">${esc(r.alt.code)}</td>
+              ${hasCat ? `<td class="px-2.5 py-2 text-left text-slate-600">${esc(r.alt.category || "-")}</td>` : ""}
+              <td class="px-2.5 py-2 text-left font-medium text-slate-800">${esc(r.alt.name)}</td>
+              ${r.wr.map(v => `<td class="px-2 py-2">${fmtNum(v, 4)}</td>`).join("")}
+              <td class="px-2.5 py-2 font-bold text-red-900 bg-red-50/70">${fmtNum(r.vi, 4)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+
+      document.getElementById("customAhpWeightsTable").innerHTML = `
+        <thead>
+          <tr class="bg-red-800 text-white text-left">
+            <th class="px-3 py-2">Kode</th>
+            <th class="px-3 py-2">Nama Kriteria</th>
+            <th class="px-3 py-2">Atribut</th>
+            <th class="px-3 py-2 text-right">Bobot (W)</th>
+            <th class="px-3 py-2 text-right">Persentase</th>
+            <th class="px-3 py-2 text-center">Prioritas</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          ${data.criteria.map((c, i) => `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-bold">${esc(c.code)}</td>
+              <td class="px-3 py-2 font-medium text-slate-800">${esc(c.name)}${c.unit ? ` <span class="text-slate-400">(${esc(c.unit)})</span>` : ""}</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${c.type === "Benefit" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">${esc(c.type)}</span></td>
+              <td class="px-3 py-2 text-right font-semibold">${fmtNum(ahp.weights[i], 4)}</td>
+              <td class="px-3 py-2 text-right text-red-700 font-semibold">${fmtPct(ahp.weights[i])}</td>
+              <td class="px-3 py-2 text-center font-bold">#${ahp.weightRanks[i]}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+
+      document.getElementById("customAhpStats").innerHTML = `
+        <span class="px-3 py-1.5 rounded-lg bg-slate-100 font-medium">&lambda;<sub>max</sub> = <strong>${fmtNum(ahp.lambdaMax, 4)}</strong></span>
+        <span class="px-3 py-1.5 rounded-lg bg-slate-100 font-medium">CI = <strong>${fmtNum(ahp.ci, 4)}</strong></span>
+        <span class="px-3 py-1.5 rounded-lg bg-slate-100 font-medium">RI (n=${data.criteria.length}) = <strong>${fmtNum(ahp.ri, 2)}</strong></span>
+        <span class="px-3 py-1.5 rounded-lg font-medium ${ahp.valid ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-rose-50 text-rose-800 border border-rose-200"}">CR = <strong>${fmtNum(ahp.cr, 4)}</strong> (${ahp.valid ? "Konsisten &le; 0,10" : "Tidak Konsisten &gt; 0,10"})</span>
+      `;
+
+      document.getElementById("customAhpMatrixTable").innerHTML = `
+        <thead>
+          <tr class="bg-slate-100 text-slate-800">
+            <th class="px-2.5 py-2 text-left">Kriteria</th>
+            ${data.criteria.map(c => `<th class="px-2.5 py-2">${esc(c.code)}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          ${ahp.matrix.map((row, i) => `
+            <tr>
+              <td class="px-2.5 py-2 text-left font-bold bg-slate-50">${esc(data.criteria[i].code)}</td>
+              ${row.map((v, j) => `<td class="px-2.5 py-2 ${i === j ? "bg-red-50/50 font-semibold text-red-700" : ""}">${fmtNum(v, 3)}</td>`).join("")}
+            </tr>
+          `).join("")}
+          <tr class="bg-slate-100 font-bold">
+            <td class="px-2.5 py-2 text-left">Jumlah</td>
+            ${ahp.colSums.map(s => `<td class="px-2.5 py-2">${fmtNum(s, 3)}</td>`).join("")}
+          </tr>
+        </tbody>
+      `;
+
+      document.getElementById("customNormTable").innerHTML = `
+        <thead>
+          <tr class="bg-red-800 text-white">
+            <th class="px-2.5 py-2.5 text-left">Kode</th>
+            <th class="px-2.5 py-2.5 text-left">Nama Alternatif</th>
+            ${data.criteria.map(c => `<th class="px-2 py-2.5">${esc(c.code)}<br><span class="font-normal text-[10px] text-red-100">${esc(c.type)}</span></th>`).join("")}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          ${saw.rows.map(r => `
+            <tr class="hover:bg-slate-50">
+              <td class="px-2.5 py-2 text-left font-bold">${esc(r.alt.code)}</td>
+              <td class="px-2.5 py-2 text-left font-medium text-slate-800">${esc(r.alt.name)}</td>
+              ${r.r.map(v => `<td class="px-2 py-2">${fmtNum(v, 4)}</td>`).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+
+      document.getElementById("customMatrixTable").innerHTML = `
+        <thead>
+          <tr class="bg-red-800 text-white">
+            <th class="px-2.5 py-2.5 text-left">Kode</th>
+            <th class="px-2.5 py-2.5 text-left">Nama Alternatif</th>
+            ${data.criteria.map(c => `<th class="px-2 py-2.5">${esc(c.code)}<br><span class="font-normal text-[10px] text-red-100">${esc(c.unit || c.type)}</span></th>`).join("")}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          ${saw.rows.map(r => `
+            <tr class="hover:bg-slate-50">
+              <td class="px-2.5 py-2 text-left font-bold">${esc(r.alt.code)}</td>
+              <td class="px-2.5 py-2 text-left font-medium text-slate-800">${esc(r.alt.name)}</td>
+              ${r.x.map(v => `<td class="px-2 py-2 font-medium">${fmtRawCustom(v)}</td>`).join("")}
+            </tr>
+          `).join("")}
+          <tr class="bg-slate-100 font-bold">
+            <td class="px-2.5 py-2 text-left" colspan="2">Nilai Min (Acuan Cost)</td>
+            ${saw.mins.map(v => `<td class="px-2 py-2 text-rose-700">${fmtRawCustom(v)}</td>`).join("")}
+          </tr>
+          <tr class="bg-slate-100 font-bold">
+            <td class="px-2.5 py-2 text-left" colspan="2">Nilai Max (Acuan Benefit)</td>
+            ${saw.maxs.map(v => `<td class="px-2 py-2 text-emerald-700">${fmtRawCustom(v)}</td>`).join("")}
+          </tr>
+        </tbody>
+      `;
+
+      // Charts (render only when tab is visible)
+      if (state.activeTab === "custom" && window.Chart) {
+        if (state.charts.customWeights) state.charts.customWeights.destroy();
+        state.charts.customWeights = new Chart(document.getElementById("chartCustomWeights"), {
+          type: "bar",
+          data: {
+            labels: data.criteria.map(c => `${c.code} · ${c.name.length > 22 ? c.name.slice(0, 22) + "…" : c.name}`),
+            datasets: [{
+              label: "Bobot (%)",
+              data: ahp.weights.map(w => Number((w * 100).toFixed(2))),
+              backgroundColor: data.criteria.map((_, i) => ahp.weightRanks[i] === 1 ? "#b91c1c" : "#ef4444"),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${String(ctx.raw).replace(".", ",")}%` } } },
+            scales: { x: { beginAtZero: true, ticks: { callback: v => v + "%" } }, y: { ticks: { font: { size: 11 } } } }
+          }
+        });
+
+        const topChartRows = saw.sorted.slice(0, 15);
+        document.getElementById("customRankChartTitle").innerHTML = saw.sorted.length > 15
+          ? "Top 15 Alternatif (Nilai V<sub>i</sub> SAW)"
+          : "Peringkat Alternatif (Nilai V<sub>i</sub> SAW)";
+        if (state.charts.customRank) state.charts.customRank.destroy();
+        state.charts.customRank = new Chart(document.getElementById("chartCustomRank"), {
+          type: "bar",
+          data: {
+            labels: topChartRows.map(r => `#${r.rank} ${r.alt.name.length > 24 ? r.alt.name.slice(0, 24) + "…" : r.alt.name}`),
+            datasets: [{
+              label: "Nilai Vi",
+              data: topChartRows.map(r => Number(r.vi.toFixed(4))),
+              backgroundColor: topChartRows.map(r => r.rank === 1 ? "#991b1b" : r.rank <= 3 ? "#dc2626" : "#94a3b8"),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, max: 1 }, y: { ticks: { font: { size: 11 } } } }
+          }
+        });
+      }
+    }
+
+    function handleCustomFile(file) {
+      if (!file) return;
+      if (!window.XLSX) {
+        showToast("Pustaka Excel (SheetJS) gagal dimuat. Periksa koneksi internet.", "error");
+        return;
+      }
+      if (!/\.(xlsx|xls)$/i.test(file.name)) {
+        showCustomAlert("error", ["Format file harus .xlsx atau .xls."]);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = window.XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+          const res = parseCustomWorkbook(wb, file.name);
+          if (res.errors && res.errors.length) {
+            showCustomAlert("error", res.errors);
+            showToast("File Excel memiliki kesalahan format. Periksa pesan di halaman.", "error");
+            return;
+          }
+          state.custom = res.data;
+          persistCustom();
+          renderCustomTab();
+          if (window.lucide) window.lucide.createIcons();
+          showToast(`Berhasil memproses ${res.data.alternatives.length} alternatif & ${res.data.criteria.length} kriteria.`, "success");
+        } catch (err) {
+          showCustomAlert("error", [`File tidak dapat dibaca (${err.message || "rusak/tidak valid"}).`]);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportCustomPdf() {
+      const data = state.custom;
+      if (!data) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Pustaka PDF gagal dimuat. Periksa koneksi internet.", "error");
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      if (typeof doc.autoTable !== "function") {
+        showToast("Plugin tabel PDF gagal dimuat. Muat ulang halaman lalu coba lagi.", "error");
+        return;
+      }
+      const { ahp, saw } = computeCustomCase(data);
+      const safe = (s) => String(s ?? "")
+        .replace(/[\u2013\u2014]/g, "-")
+        .replace(/\u00d7/g, "x")
+        .replace(/\u2265/g, ">=")
+        .replace(/\u2264/g, "<=")
+        .replace(/\u00b7/g, "|");
+
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 14;
+      const usableW = pageW - margin * 2;
+      const nowStr = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date());
+      const winners = saw.sorted.filter(r => r.rank === 1);
+      const topLabel = winners.map(w => `${w.alt.code} ${w.alt.name}`).join(" & ") + (winners[0] ? ` (Vi = ${fmtNum(winners[0].vi, 4)})` : "");
+
+      doc.setFillColor(220, 38, 38);
+      doc.rect(0, 0, pageW, 2.5, "F");
+      doc.rect(margin, 9, 2.2, 11.5, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(safe(`Hasil SPK: ${data.title}`).slice(0, 78), margin + 5, 14);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text("Simulasi Mandiri - Metode AHP & SAW", margin + 5, 19);
+
+      doc.setFontSize(7.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(safe(`Dicetak: ${nowStr}`), pageW - margin, 13.5, { align: "right" });
+      doc.text(`Alternatif: ${data.alternatives.length} | Kriteria: ${data.criteria.length}`, pageW - margin, 18.2, { align: "right" });
+
+      doc.setFillColor(254, 242, 242);
+      doc.setDrawColor(254, 202, 202);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(margin, 23.5, usableW, 11.5, 1.5, 1.5, "FD");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.setTextColor(153, 27, 27);
+      doc.text(safe(`Responden AHP: ${data.activeRespCount}  |  CR = ${fmtNum(ahp.cr, 4)} (${ahp.valid ? "Konsisten" : "Tidak Konsisten"})  |  Peringkat #1: ${topLabel}`).slice(0, 165), margin + 3.5, 28);
+
+      const weightsStr = data.criteria.map((c, i) => `${c.code} ${fmtPct(ahp.weights[i])}`).join(" | ");
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.1);
+      doc.setTextColor(51, 65, 85);
+      doc.text(safe(`Bobot AHP: ${weightsStr}`).slice(0, 180), margin + 3.5, 32.5);
+
+      const includeWr = data.criteria.length <= 8;
+      const head = includeWr
+        ? [["Rank", "Kode", "Nama Alternatif", ...data.criteria.map(c => safe(c.code)), "Nilai Vi"]]
+        : [["Rank", "Kode", "Kategori", "Nama Alternatif", "Nilai Vi"]];
+      const body = saw.sorted.map(r => includeWr
+        ? [`#${r.rank}`, safe(r.alt.code), safe(r.alt.name), ...r.wr.map(v => fmtNum(v, 4)), fmtNum(r.vi, 4)]
+        : [`#${r.rank}`, safe(r.alt.code), safe(r.alt.category || "-"), safe(r.alt.name), fmtNum(r.vi, 4)]
+      );
+
+      const viColIdx = head[0].length - 1;
+      const colStyles = {
+        0: { cellWidth: 12, halign: "center", fontStyle: "bold" },
+        1: { cellWidth: 15, halign: "left", fontStyle: "bold" }
+      };
+      if (includeWr) {
+        const wrW = 19;
+        const nameW = Math.max(55, usableW - 12 - 15 - 22 - data.criteria.length * wrW);
+        colStyles[2] = { cellWidth: nameW, halign: "left" };
+        data.criteria.forEach((_, i) => { colStyles[3 + i] = { cellWidth: wrW, halign: "right" }; });
+        colStyles[viColIdx] = { cellWidth: 22, halign: "right", fontStyle: "bold" };
+      } else {
+        colStyles[2] = { cellWidth: 38, halign: "left" };
+        colStyles[3] = { cellWidth: usableW - 12 - 15 - 38 - 26, halign: "left" };
+        colStyles[4] = { cellWidth: 26, halign: "right", fontStyle: "bold" };
+      }
+
+      doc.autoTable({
+        startY: 38,
+        margin: { top: 14, left: margin, right: margin, bottom: 13 },
+        showHead: "everyPage",
+        head,
+        body,
+        theme: "grid",
+        styles: { font: "helvetica", fontSize: 7.4, cellPadding: { top: 1.7, right: 2, bottom: 1.7, left: 2 }, textColor: [30, 41, 59], lineColor: [226, 232, 240], lineWidth: 0.2 },
+        headStyles: { fillColor: [153, 27, 27], textColor: [255, 255, 255], fontStyle: "bold", halign: "right" },
+        columnStyles: colStyles,
+        didParseCell(d) {
+          if (d.section === "head" && (d.column.index <= 2 || (!includeWr && d.column.index === 3))) {
+            d.cell.styles.halign = d.column.index === 0 ? "center" : "left";
+          }
+          if (d.section === "body") {
+            const rowObj = saw.sorted[d.row.index];
+            if (rowObj && rowObj.rank <= 3) d.cell.styles.fillColor = [254, 242, 242];
+            if (d.column.index === 0 && rowObj && rowObj.rank === 1) d.cell.styles.textColor = [185, 28, 28];
+            if (d.column.index === viColIdx) {
+              d.cell.styles.fillColor = rowObj && rowObj.rank <= 3 ? [254, 226, 226] : [254, 242, 242];
+              d.cell.styles.textColor = [127, 29, 29];
+            }
+          }
+        }
+      });
+
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.25);
+        doc.line(margin, pageH - 9.5, pageW - margin, pageH - 9.5);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(6.8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(safe(`Sumber file: ${data.fileName}  |  Metode AHP & SAW`), margin, pageH - 6);
+        doc.text(`Halaman ${i} dari ${totalPages}`, pageW - margin, pageH - 6, { align: "right" });
+      }
+
+      const slug = safe(data.title).replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40) || "Mandiri";
+      doc.save(`Hasil_SPK_${slug}.pdf`);
+      showToast("File PDF hasil simulasi mandiri berhasil diunduh.", "success");
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
       document.addEventListener("click", (e) => {
@@ -2152,6 +3270,51 @@
             state.sensMode = "custom"; state.sensTargetIdx = 5; state.sensWeight = 0.35;
           }
           renderSensitivityOnly();
+        });
+      });
+
+      // Custom XLSX simulation controls
+      document.getElementById("downloadCustomTemplateBtn").addEventListener("click", downloadCustomTemplate);
+      document.getElementById("loadSampleCustomBtn").addEventListener("click", () => {
+        state.custom = getSampleCustomData();
+        persistCustom();
+        renderCustomTab();
+        if (window.lucide) window.lucide.createIcons();
+        showToast("Contoh studi kasus (Pemilihan Laptop Kuliah) dimuat.", "success");
+      });
+      document.getElementById("resetCustomBtn").addEventListener("click", () => {
+        state.custom = null;
+        persistCustom();
+        document.getElementById("customXlsxInput").value = "";
+        showCustomAlert("none", []);
+        renderCustomTab();
+        showToast("Data simulasi mandiri telah dihapus.");
+      });
+      document.getElementById("exportCustomPdfBtn").addEventListener("click", exportCustomPdf);
+      const customInput = document.getElementById("customXlsxInput");
+      customInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) handleCustomFile(e.target.files[0]);
+        e.target.value = "";
+      });
+      const dropZone = document.getElementById("customDropZone");
+      ["dragenter", "dragover"].forEach(ev => dropZone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropZone.classList.add("border-red-500", "bg-red-50/70");
+      }));
+      ["dragleave", "drop"].forEach(ev => dropZone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("border-red-500", "bg-red-50/70");
+      }));
+      dropZone.addEventListener("drop", (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleCustomFile(f);
+      });
+      document.querySelectorAll("[data-custom-stage]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeCustomStage = btn.dataset.customStage;
+          document.querySelectorAll(".custom-stage").forEach(el => el.classList.add("hidden"));
+          document.getElementById(`custom-stage-${state.activeCustomStage}`).classList.remove("hidden");
+          document.querySelectorAll("[data-custom-stage]").forEach(b => b.classList.toggle("active", b === btn));
         });
       });
 
