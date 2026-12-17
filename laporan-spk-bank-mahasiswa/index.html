@@ -20,8 +20,8 @@
       box-shadow: 0 2px 8px rgba(220, 38, 38, 0.24);
     }
     .subtab-btn.active {
-      border-bottom: 2px solid #2563eb;
-      color: #1d4ed8;
+      border-bottom: 2px solid #dc2626;
+      color: #b91c1c;
       font-weight: 600;
     }
     .table-wrap {
@@ -124,18 +124,18 @@
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="view-dashboard" class="view-section space-y-10">
       <!-- Hero Ringkas -->
-      <div class="bg-gradient-to-br from-[#0f2942] via-[#153a60] to-[#1e40af] rounded-2xl p-6 sm:p-8 text-white shadow-sm">
+      <div class="bg-gradient-to-br from-[#7f1d1d] via-[#991b1b] to-[#dc2626] rounded-2xl p-6 sm:p-8 text-white shadow-sm">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div class="max-w-3xl">
-            <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-white/15 px-3 py-1 rounded-full mb-3 text-blue-50">
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-white/15 px-3 py-1 rounded-full mb-3 text-red-50">
               <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Sistem Informasi · UPN &ldquo;Veteran&rdquo; Jawa Timur · 2026
             </span>
             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">SPK Pemilihan Bank Terbaik bagi Mahasiswa</h2>
-            <p class="text-sm sm:text-base text-blue-100 mt-2 leading-relaxed">Pemeringkatan objektif terhadap 30 produk tabungan resmi (RIPLAY) menggunakan integrasi metode <strong>AHP</strong> dan <strong>SAW</strong>.</p>
-            <p class="text-xs text-blue-200/90 mt-3">Dosen Pengampu: <strong class="text-white">Reisa Permatasari, S.T, M.Kom</strong> &nbsp;&middot;&nbsp; Ishna Shetia S. (23082010204) &middot; Amelia Delfina P. (23082010215) &middot; Adeline Angelique (23082010229)</p>
+            <p class="text-sm sm:text-base text-red-100 mt-2 leading-relaxed">Pemeringkatan objektif terhadap 30 produk tabungan resmi (RIPLAY) menggunakan integrasi metode <strong>AHP</strong> dan <strong>SAW</strong>.</p>
+            <p class="text-xs text-red-100/90 mt-3">Dosen Pengampu: <strong class="text-white">Reisa Permatasari, S.T, M.Kom</strong> &nbsp;&middot;&nbsp; Ishna Shetia S. (23082010204) &middot; Amelia Delfina P. (23082010215) &middot; Adeline Angelique (23082010229)</p>
           </div>
           <div class="flex flex-wrap gap-2.5 shrink-0">
-            <button type="button" data-jump="saw" class="px-4 py-2.5 rounded-xl bg-white text-[#0f2942] font-semibold text-sm hover:bg-blue-50 transition shadow-sm">Lihat Peringkat Lengkap</button>
+            <button type="button" data-jump="saw" class="px-4 py-2.5 rounded-xl bg-white text-red-800 font-semibold text-sm hover:bg-red-50 transition shadow-sm">Lihat Peringkat Lengkap</button>
             <button type="button" data-jump="evaluasi" class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition">Uji Sensitivitas</button>
           </div>
         </div>
@@ -145,11 +145,11 @@
       <div class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Ringkasan Keputusan</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-red-700">Ringkasan Keputusan</span>
             <h3 class="text-xl font-bold text-slate-900 mt-0.5">Hasil Pemilihan Bank Terbaik</h3>
             <p class="text-sm text-slate-500 mt-0.5">Rekomendasi produk tabungan optimal berdasarkan data resmi RIPLAY dan bobot prioritas AHP aktif.</p>
           </div>
-          <button type="button" data-jump="saw" class="text-xs font-semibold text-blue-700 hover:text-blue-900 inline-flex items-center gap-1 self-start sm:self-auto">
+          <button type="button" data-jump="saw" class="text-xs font-semibold text-red-700 hover:text-red-900 inline-flex items-center gap-1 self-start sm:self-auto">
             Lihat semua 30 peringkat <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -162,7 +162,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="flex items-center justify-between text-slate-400 text-[11px] font-semibold uppercase tracking-wide mb-1.5">
               <span>Alternatif RIPLAY</span>
-              <i data-lucide="building-2" class="w-4 h-4 text-blue-600"></i>
+              <i data-lucide="building-2" class="w-4 h-4 text-red-600"></i>
             </div>
             <div id="kpiTotalAlt" class="text-2xl font-bold text-slate-900 tabular-nums">30 Bank</div>
             <div id="kpiBreakdownAlt" class="text-xs text-slate-500 mt-1">15 Konv. · 7 Syariah · 8 Digital</div>
@@ -171,7 +171,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="flex items-center justify-between text-slate-400 text-[11px] font-semibold uppercase tracking-wide mb-1.5">
               <span>Kriteria &amp; Sampel</span>
-              <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
+              <i data-lucide="users" class="w-4 h-4 text-red-600"></i>
             </div>
             <div id="kpiCriteriaResp" class="text-2xl font-bold text-slate-900 tabular-nums">6 Kriteria · 5 Resp.</div>
             <div id="kpiTopWeight" class="text-xs text-slate-500 mt-1">Dominan: C1 (38,47%)</div>
@@ -189,7 +189,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="flex items-center justify-between text-slate-400 text-[11px] font-semibold uppercase tracking-wide mb-1.5">
               <span>Skor Tertinggi (#1)</span>
-              <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+              <i data-lucide="trophy" class="w-4 h-4 text-red-600"></i>
             </div>
             <div id="kpiTop1Score" class="text-2xl font-bold text-slate-900 tabular-nums">0,9655</div>
             <div id="kpiTop1Name" class="text-xs text-slate-500 mt-1 truncate">PermataME &amp; Jago Syariah</div>
@@ -231,7 +231,7 @@
                 <h4 class="text-sm sm:text-base font-bold text-slate-900">Top 10 Peringkat Produk Tabungan</h4>
                 <p class="text-xs text-slate-500">Nilai preferensi akhir (Vi) pada skala 0 sampai 1</p>
               </div>
-              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">Metode SAW</span>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-red-50 text-red-700">Metode SAW</span>
             </div>
             <div class="relative h-72">
               <canvas id="chartTop10"></canvas>
@@ -254,7 +254,7 @@
       <!-- ===== BAGIAN 2: PEMAHAMAN TENTANG AHP DAN SAW ===== -->
       <div class="space-y-5 pt-2 border-t border-slate-200">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Landasan Metode</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-red-700">Landasan Metode</span>
           <h3 class="text-xl font-bold text-slate-900 mt-0.5">Pemahaman Metode AHP dan SAW</h3>
           <p class="text-sm text-slate-500 mt-0.5">Sistem ini menggabungkan dua metode <em>Multi-Attribute Decision Making</em> (MADM) yang masing-masing memiliki peran berbeda.</p>
         </div>
@@ -265,7 +265,7 @@
             <div class="space-y-4">
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+                  <div class="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center shrink-0">
                     <i data-lucide="scale" class="w-5 h-5"></i>
                   </div>
                   <div>
@@ -273,7 +273,7 @@
                     <p class="text-xs text-slate-500">Peran: <strong>Menentukan Bobot Kriteria</strong> &middot; Saaty (1980)</p>
                   </div>
                 </div>
-                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 shrink-0">Tahap 1</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-red-50 text-red-700 shrink-0">Tahap 1</span>
               </div>
 
               <p class="text-sm text-slate-600 leading-relaxed">
@@ -306,7 +306,7 @@
 
             <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div id="dashAhpOutput" class="text-slate-600 tabular-nums">Output aktif: CR = 0,0075 (Valid)</div>
-              <button type="button" data-jump="ahp" class="font-semibold text-blue-700 hover:text-blue-900 inline-flex items-center gap-1">
+              <button type="button" data-jump="ahp" class="font-semibold text-red-700 hover:text-red-900 inline-flex items-center gap-1">
                 Buka detail AHP <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -317,7 +317,7 @@
             <div class="space-y-4">
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                  <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
                     <i data-lucide="calculator" class="w-5 h-5"></i>
                   </div>
                   <div>
@@ -325,7 +325,7 @@
                     <p class="text-xs text-slate-500">Peran: <strong>Memeringkat Alternatif Bank</strong> &middot; Fishburn (1967)</p>
                   </div>
                 </div>
-                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 shrink-0">Tahap 2</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0">Tahap 2</span>
               </div>
 
               <p class="text-sm text-slate-600 leading-relaxed">
@@ -358,7 +358,7 @@
 
             <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div id="dashSawOutput" class="text-slate-600 tabular-nums">Rentang skor aktif: 0,3577 – 0,9655</div>
-              <button type="button" data-jump="saw" class="font-semibold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1">
+              <button type="button" data-jump="saw" class="font-semibold text-red-700 hover:text-red-900 inline-flex items-center gap-1">
                 Buka detail SAW <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -373,12 +373,12 @@
           </div>
           <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 rotate-90 md:rotate-0 shrink-0"></i>
           <div class="flex items-center gap-2 font-medium">
-            <span class="px-2 py-0.5 rounded-md bg-blue-600 font-bold text-white">AHP</span>
+            <span class="px-2 py-0.5 rounded-md bg-red-600 font-bold text-white">AHP</span>
             <span>Menghasilkan Bobot Valid (W)</span>
           </div>
           <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 rotate-90 md:rotate-0 shrink-0"></i>
           <div class="flex items-center gap-2 font-medium">
-            <span class="px-2 py-0.5 rounded-md bg-emerald-600 font-bold text-white">SAW</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-800 font-bold text-white">SAW</span>
             <span>Menghasilkan Peringkat #1–#30 (V<sub>i</sub>)</span>
           </div>
         </div>
@@ -387,14 +387,14 @@
       <!-- ===== BAGIAN 3: ALASAN MENGGUNAKAN METODE AHP & SAW ===== -->
       <div class="space-y-5 pt-2 border-t border-slate-200">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Justifikasi Metodologi</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-red-700">Justifikasi Metodologi</span>
           <h3 class="text-xl font-bold text-slate-900 mt-0.5">Mengapa Menggunakan Metode AHP dan SAW?</h3>
           <p class="text-sm text-slate-500 mt-0.5">Alasan utama mengapa kombinasi kedua metode ini paling tepat untuk studi kasus pemilihan bank mahasiswa.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex gap-4">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center shrink-0">
               <i data-lucide="shield-check" class="w-5 h-5"></i>
             </div>
             <div>
@@ -404,7 +404,7 @@
           </div>
 
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex gap-4">
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center shrink-0">
               <i data-lucide="puzzle" class="w-5 h-5"></i>
             </div>
             <div>
@@ -434,11 +434,11 @@
           </div>
         </div>
 
-        <div class="rounded-xl border border-blue-200 bg-blue-50/60 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="rounded-xl border border-red-200 bg-red-50/60 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="text-sm text-slate-700 leading-relaxed">
-            <strong class="text-[#0f2942]">Inti Kombinasi:</strong> <strong>AHP</strong> memastikan <em>bobot prioritas</em> dihitung secara objektif dan konsisten, sedangkan <strong>SAW</strong> memastikan <em>pemeringkatan 30 bank</em> berlangsung cepat, adil, dan mudah dipertanggungjawabkan.
+            <strong class="text-red-800">Inti Kombinasi:</strong> <strong>AHP</strong> memastikan <em>bobot prioritas</em> dihitung secara objektif dan konsisten, sedangkan <strong>SAW</strong> memastikan <em>pemeringkatan 30 bank</em> berlangsung cepat, adil, dan mudah dipertanggungjawabkan.
           </div>
-          <button type="button" data-jump="data" class="px-4 py-2 rounded-lg bg-[#0f2942] text-white text-xs font-semibold hover:bg-[#1e3a5f] transition shrink-0 self-start sm:self-auto">
+          <button type="button" data-jump="data" class="px-4 py-2 rounded-lg bg-red-700 text-white text-xs font-semibold hover:bg-red-800 transition shrink-0 self-start sm:self-auto">
             Jelajahi Data RIPLAY &rarr;
           </button>
         </div>
@@ -457,7 +457,7 @@
         <div class="table-wrap">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr class="bg-[#1e3a5f] text-white">
+              <tr class="bg-red-800 text-white">
                 <th class="px-3 py-2.5 font-semibold">Kode</th>
                 <th class="px-3 py-2.5 font-semibold">Nama Kriteria</th>
                 <th class="px-3 py-2.5 font-semibold text-center">Atribut</th>
@@ -477,14 +477,14 @@
             <p class="text-xs text-slate-500">Diakses 9 Desember 2026. Klik Edit atau Tambah untuk menguji perhitungan otomatis SPK saat demo</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" id="searchAltInput" placeholder="Cari bank / produk / sumber..." class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-48 sm:w-56" />
-            <select id="filterTypeSelect" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="searchAltInput" placeholder="Cari bank / produk / sumber..." class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 w-48 sm:w-56" />
+            <select id="filterTypeSelect" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
               <option value="ALL">Semua Jenis</option>
               <option value="Konvensional">Konvensional</option>
               <option value="Syariah">Syariah</option>
               <option value="Digital">Digital</option>
             </select>
-            <button type="button" id="addAltBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition flex items-center gap-1">
+            <button type="button" id="addAltBtn" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition flex items-center gap-1">
               <i data-lucide="plus" class="w-4 h-4"></i> Tambah
             </button>
             <button type="button" id="resetAltBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200 transition">
@@ -495,7 +495,7 @@
         <div class="table-wrap">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr class="bg-[#1e3a5f] text-white">
+              <tr class="bg-red-800 text-white">
                 <th class="px-3 py-2.5 font-semibold">Kode</th>
                 <th class="px-3 py-2.5 font-semibold">Jenis</th>
                 <th class="px-3 py-2.5 font-semibold">Bank, Produk &amp; Sumber RIPLAY</th>
@@ -524,7 +524,7 @@
             <p class="text-xs text-slate-500">Pilih nilai Skala Saaty (1–9 jika Kriteria A lebih penting; 1/2 s.d. 1/9 jika Kriteria B lebih penting). Kolom kosong diabaikan otomatis dalam Geometric Mean.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" id="loadExcelAhpBtn" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold hover:bg-blue-100 transition">
+            <button type="button" id="loadExcelAhpBtn" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-semibold hover:bg-red-100 transition">
               Data Excel (5 Resp.)
             </button>
             <button type="button" id="resetAhpBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">
@@ -535,7 +535,7 @@
         <div class="table-wrap">
           <table class="w-full text-left text-xs tabular-nums">
             <thead>
-              <tr class="bg-[#1e3a5f] text-white">
+              <tr class="bg-red-800 text-white">
                 <th class="px-2.5 py-2.5 text-center">No</th>
                 <th class="px-2.5 py-2.5">Kriteria A (Kiri)</th>
                 <th class="px-2.5 py-2.5">Kriteria B (Kanan)</th>
@@ -544,7 +544,7 @@
                 <th class="px-2 py-2.5 text-center">Resp. 3</th>
                 <th class="px-2 py-2.5 text-center">Resp. 4</th>
                 <th class="px-2 py-2.5 text-center">Resp. 5</th>
-                <th class="px-2.5 py-2.5 text-right bg-blue-900">GeoMean</th>
+                <th class="px-2.5 py-2.5 text-right bg-red-900">GeoMean</th>
               </tr>
             </thead>
             <tbody id="ahpInputBody" class="divide-y divide-slate-200"></tbody>
@@ -563,7 +563,7 @@
         <div class="table-wrap">
           <table class="w-full text-left text-xs">
             <thead>
-              <tr class="bg-[#1e3a5f] text-white">
+              <tr class="bg-red-800 text-white">
                 <th class="px-2.5 py-2">ID</th>
                 <th class="px-2.5 py-2">Nama Narasumber</th>
                 <th class="px-2.5 py-2">Prodi / Angkatan</th>
@@ -585,7 +585,7 @@
           <div class="table-wrap">
             <table class="w-full text-right text-xs tabular-nums">
               <thead>
-                <tr class="bg-[#1e3a5f] text-white">
+                <tr class="bg-red-800 text-white">
                   <th class="px-2.5 py-2 text-left">Kriteria</th>
                   <th class="px-2.5 py-2">C1</th>
                   <th class="px-2.5 py-2">C2</th>
@@ -606,7 +606,7 @@
           <div class="table-wrap">
             <table class="w-full text-right text-xs tabular-nums">
               <thead>
-                <tr class="bg-[#1e3a5f] text-white">
+                <tr class="bg-red-800 text-white">
                   <th class="px-2.5 py-2 text-left">Kriteria</th>
                   <th class="px-2 py-2">C1</th>
                   <th class="px-2 py-2">C2</th>
@@ -614,7 +614,7 @@
                   <th class="px-2 py-2">C4</th>
                   <th class="px-2 py-2">C5</th>
                   <th class="px-2 py-2">C6</th>
-                  <th class="px-2.5 py-2 bg-blue-900">Bobot (W)</th>
+                  <th class="px-2.5 py-2 bg-red-900">Bobot (W)</th>
                 </tr>
               </thead>
               <tbody id="ahpNormBody" class="divide-y divide-slate-200"></tbody>
@@ -681,11 +681,11 @@
       <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3 mb-4">
           <div class="flex flex-wrap gap-4">
-            <button type="button" data-saw-stage="rank" class="subtab-btn active pb-2 text-sm text-slate-600 hover:text-blue-700">Tahap 3: Terbobot (W&times;R) &amp; Peringkat</button>
-            <button type="button" data-saw-stage="norm" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-blue-700">Tahap 2: Matriks Normalisasi (R)</button>
-            <button type="button" data-saw-stage="matrix" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-blue-700">Tahap 1: Matriks Keputusan (X)</button>
+            <button type="button" data-saw-stage="rank" class="subtab-btn active pb-2 text-sm text-slate-600 hover:text-red-700">Tahap 3: Terbobot (W&times;R) &amp; Peringkat</button>
+            <button type="button" data-saw-stage="norm" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-red-700">Tahap 2: Matriks Normalisasi (R)</button>
+            <button type="button" data-saw-stage="matrix" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-red-700">Tahap 1: Matriks Keputusan (X)</button>
           </div>
-          <button type="button" id="exportCsvBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition flex items-center gap-1.5 self-start sm:self-auto">
+          <button type="button" id="exportCsvBtn" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition flex items-center gap-1.5 self-start sm:self-auto">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Peringkat CSV
           </button>
         </div>
@@ -704,7 +704,7 @@
           <div class="table-wrap">
             <table class="w-full text-right text-xs tabular-nums">
               <thead>
-                <tr class="bg-[#1e3a5f] text-white">
+                <tr class="bg-red-800 text-white">
                   <th class="px-2.5 py-2.5 text-center">Rank</th>
                   <th class="px-2.5 py-2.5 text-left">Kode</th>
                   <th class="px-2.5 py-2.5 text-left">Jenis</th>
@@ -715,7 +715,7 @@
                   <th class="px-2 py-2.5">W4&times;R4</th>
                   <th class="px-2 py-2.5">W5&times;R5</th>
                   <th class="px-2 py-2.5">W6&times;R6</th>
-                  <th class="px-2.5 py-2.5 bg-blue-900">Nilai Vi</th>
+                  <th class="px-2.5 py-2.5 bg-red-900">Nilai Vi</th>
                 </tr>
               </thead>
               <tbody id="sawRankBody" class="divide-y divide-slate-200"></tbody>
@@ -729,7 +729,7 @@
           <div class="table-wrap">
             <table class="w-full text-right text-xs tabular-nums">
               <thead>
-                <tr class="bg-[#1e3a5f] text-white">
+                <tr class="bg-red-800 text-white">
                   <th class="px-2.5 py-2.5 text-left">Kode</th>
                   <th class="px-2.5 py-2.5 text-left">Bank &amp; Produk</th>
                   <th class="px-2.5 py-2.5">R1 (Cost)</th>
@@ -751,7 +751,7 @@
           <div class="table-wrap">
             <table class="w-full text-center text-xs tabular-nums">
               <thead>
-                <tr class="bg-[#1e3a5f] text-white">
+                <tr class="bg-red-800 text-white">
                   <th class="px-2.5 py-2.5 text-left">Kode</th>
                   <th class="px-2.5 py-2.5 text-left">Bank &amp; Produk</th>
                   <th class="px-2.5 py-2.5">X1 (Cost)</th>
@@ -780,9 +780,9 @@
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button type="button" data-preset="baseline" class="sens-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Baseline AHP</button>
-            <button type="button" data-preset="s1" class="sens-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Sken. 1: C1 = 0,25</button>
-            <button type="button" data-preset="s2" class="sens-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Sken. 2: C4 = 0,35</button>
-            <button type="button" data-preset="s3" class="sens-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Sken. 3: C6 = 0,35</button>
+            <button type="button" data-preset="s1" class="sens-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition">Sken. 1: C1 = 0,25</button>
+            <button type="button" data-preset="s2" class="sens-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition">Sken. 2: C4 = 0,35</button>
+            <button type="button" data-preset="s3" class="sens-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition">Sken. 3: C6 = 0,35</button>
           </div>
         </div>
 
@@ -802,20 +802,20 @@
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-slate-600">Bobot Uji Baru:</span>
-                <span id="sensWeightDisplay" class="font-bold text-blue-700 text-sm tabular-nums">0,3847 (38,47%)</span>
+                <span id="sensWeightDisplay" class="font-bold text-red-700 text-sm tabular-nums">0,3847 (38,47%)</span>
               </div>
-              <input type="range" id="sensWeightSlider" min="0.05" max="0.80" step="0.01" value="0.38" class="w-full accent-blue-600 cursor-pointer" />
+              <input type="range" id="sensWeightSlider" min="0.05" max="0.80" step="0.01" value="0.38" class="w-full accent-red-600 cursor-pointer" />
             </div>
             <div id="sensWeightPills" class="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1 text-center text-[11px] tabular-nums"></div>
           </div>
 
-          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 flex flex-col justify-between">
+          <div class="p-4 rounded-xl bg-red-50/70 border border-red-200 flex flex-col justify-between">
             <div>
-              <div class="text-xs font-semibold text-blue-800 uppercase tracking-wide">Hasil Uji Stabilitas</div>
+              <div class="text-xs font-semibold text-red-800 uppercase tracking-wide">Hasil Uji Stabilitas</div>
               <div id="sensChangedCount" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0 / 30 Berubah</div>
               <div id="sensStabilityLabel" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Baseline (Acuan)</div>
             </div>
-            <div class="mt-3 pt-3 border-t border-blue-200 text-xs text-slate-700">
+            <div class="mt-3 pt-3 border-t border-red-200 text-xs text-slate-700">
               <div><strong>Top #1 Uji:</strong> <span id="sensNewTop1">—</span></div>
               <div><strong>Total Bobot:</strong> <span id="sensSumWeight" class="font-semibold text-emerald-700 tabular-nums">1,0000</span></div>
             </div>
@@ -825,7 +825,7 @@
         <div class="table-wrap max-h-96 overflow-y-auto border border-slate-200 rounded-lg">
           <table class="w-full text-right text-xs tabular-nums">
             <thead class="sticky top-0 z-10">
-              <tr class="bg-[#1e3a5f] text-white">
+              <tr class="bg-red-800 text-white">
                 <th class="px-3 py-2.5 text-left">Kode</th>
                 <th class="px-3 py-2.5 text-left">Bank &amp; Produk</th>
                 <th class="px-3 py-2.5">Skor Baseline</th>
@@ -848,7 +848,7 @@
           <div class="table-wrap">
             <table class="w-full text-left text-xs tabular-nums">
               <thead>
-                <tr class="bg-[#1e3a5f] text-white">
+                <tr class="bg-red-800 text-white">
                   <th class="px-2.5 py-2">Status</th>
                   <th class="px-2.5 py-2">Bank &amp; Produk</th>
                   <th class="px-2.5 py-2">Jenis</th>
@@ -867,7 +867,7 @@
             <div class="table-wrap">
               <table class="w-full text-right text-xs tabular-nums">
                 <thead>
-                  <tr class="bg-[#1e3a5f] text-white">
+                  <tr class="bg-red-800 text-white">
                     <th class="px-2.5 py-2 text-left">Kriteria</th>
                     <th class="px-2.5 py-2">Bobot AHP</th>
                     <th class="px-2.5 py-2">Rata-rata W&times;R</th>
@@ -884,7 +884,7 @@
             <div class="table-wrap">
               <table class="w-full text-xs tabular-nums">
                 <thead>
-                  <tr class="bg-[#1e3a5f] text-white">
+                  <tr class="bg-red-800 text-white">
                     <th class="px-2.5 py-2 text-left">Kategori</th>
                     <th class="px-2.5 py-2 text-center">Jumlah</th>
                     <th class="px-2.5 py-2 text-right">Rata-rata Vi</th>
@@ -912,14 +912,14 @@
           <h2 class="text-lg font-bold text-slate-900">Naskah Laporan Lengkap (Sinkron Otomatis)</h2>
           <p class="text-xs text-slate-500">Seluruh angka pada Bab 1–5 otomatis mengikuti bobot AHP aktif (Excel 5 Resp. / Draf PDF 1 Resp.).</p>
         </div>
-        <button type="button" id="printReportBtn" class="px-4 py-2 rounded-lg bg-[#0f2942] text-white text-xs font-semibold hover:bg-[#1e3a5f] transition flex items-center gap-1.5 self-start sm:self-auto">
+        <button type="button" id="printReportBtn" class="px-4 py-2 rounded-lg bg-red-700 text-white text-xs font-semibold hover:bg-red-800 transition flex items-center gap-1.5 self-start sm:self-auto">
           <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Simpan PDF
         </button>
       </div>
 
       <!-- Sampul -->
-      <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-[#0f2942] p-8 sm:p-10 shadow-sm text-center">
-        <p class="text-xs font-bold uppercase tracking-widest text-blue-700 mb-3">Mata Kuliah: Sistem Pendukung Keputusan</p>
+      <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-red-700 p-8 sm:p-10 shadow-sm text-center">
+        <p class="text-xs font-bold uppercase tracking-widest text-red-700 mb-3">Mata Kuliah: Sistem Pendukung Keputusan</p>
         <h2 class="text-xl sm:text-2xl font-bold text-slate-900 max-w-2xl mx-auto leading-snug">Sistem Pendukung Keputusan Pemilihan Bank Terbaik bagi Mahasiswa Menggunakan Metode Analytical Hierarchy Process (AHP) dan Simple Additive Weighting (SAW)</h2>
         <div class="my-6 flex justify-center">
           <svg width="86" height="86" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Lambang UPN Veteran Jawa Timur">
@@ -955,13 +955,13 @@
           Program Studi Sistem Informasi<br />
           Fakultas Ilmu Komputer<br />
           Universitas Pembangunan Nasional &ldquo;Veteran&rdquo; Jawa Timur<br />
-          <span class="text-blue-700">2026</span>
+          <span class="text-red-700">2026</span>
         </div>
       </div>
 
       <!-- Bab 1 -->
       <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-3 text-sm text-slate-700 leading-relaxed page-break">
-        <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">1. Deskripsi dan Penjelasan Lengkap Studi Kasus</h3>
+        <h3 class="text-base font-bold text-red-800 border-b border-slate-200 pb-2">1. Deskripsi dan Penjelasan Lengkap Studi Kasus</h3>
         <h4 class="font-bold text-slate-900">1.1 Profil Singkat dan Permasalahan</h4>
         <p class="text-justify">Mahasiswa perguruan tinggi merupakan kelompok nasabah usia produktif dengan karakteristik finansial yang unik. Sebagian besar mahasiswa bergantung pada kiriman bulanan orang tua, beasiswa, atau penghasilan paruh waktu dengan nominal saldo rata-rata yang moderat, namun memiliki frekuensi transaksi non-tunai yang tinggi untuk pembayaran Uang Kuliah Tunggal (UKT), biaya kos, pembelian buku, transaksi harian berbasis <em>Quick Response Code Indonesian Standard</em> (QRIS), hingga transfer antarbank dan pengisian ulang dompet digital (<em>e-wallet</em>).</p>
         <p class="text-justify">Keberagaman produk tabungan di Indonesia menimbulkan permasalahan pengambilan keputusan multi-kriteria (MADM) karena tidak ada satu pun produk yang unggul mutlak di seluruh aspek:</p>
@@ -981,7 +981,7 @@
 
       <!-- Bab 2 & 3 Dynamic Summary -->
       <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-3 text-sm text-slate-700 leading-relaxed">
-        <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">2. Ringkasan Hasil Perhitungan AHP &amp; SAW</h3>
+        <h3 class="text-base font-bold text-red-800 border-b border-slate-200 pb-2">2. Ringkasan Hasil Perhitungan AHP &amp; SAW</h3>
         <div id="laporanBab2Box" class="space-y-2 text-justify"></div>
         <div class="flex flex-wrap gap-2 pt-1 no-print">
           <button type="button" data-jump="data" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">Lihat Tabel 30 RIPLAY &rarr;</button>
@@ -991,23 +991,23 @@
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-3 text-sm text-slate-700 leading-relaxed">
-        <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">3. Arsitektur &amp; Modul Aplikasi Web SPK</h3>
+        <h3 class="text-base font-bold text-red-800 border-b border-slate-200 pb-2">3. Arsitektur &amp; Modul Aplikasi Web SPK</h3>
         <p class="text-justify">Sesuai ketentuan Poin D Naskah UAS, aplikasi web interaktif SPK Pemilihan Bank Terbaik untuk Mahasiswa dibangun berbasis <strong>HTML5, Tailwind CSS, Chart.js, Lucide Icons, dan JavaScript murni</strong> yang dapat dijalankan langsung di peramban serta dideploy secara statis di Vercel tanpa ketergantungan server eksternal.</p>
         <div class="table-wrap">
           <table class="w-full text-left text-xs">
             <thead>
-              <tr class="bg-[#1e3a5f] text-white">
+              <tr class="bg-red-800 text-white">
                 <th class="px-3 py-2">Modul / Halaman</th>
                 <th class="px-3 py-2">Ringkasan Fitur</th>
                 <th class="px-3 py-2 text-center no-print">Akses</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-200">
-              <tr><td class="px-3 py-2 font-semibold">3.2.1 Menu Utama (Dashboard)</td><td class="px-3 py-2">Ringkasan 30 alternatif, 6 kriteria, status validitas CR, rekomendasi #1, serta grafik Top 10 &amp; jenis bank.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="dashboard" class="text-blue-600 font-semibold hover:underline">Buka</button></td></tr>
-              <tr><td class="px-3 py-2 font-semibold">3.2.2 Data Kriteria &amp; 30 RIPLAY</td><td class="px-3 py-2">Definisi 6 kriteria, skala 1–5, tabel 30 bank dengan filter jenis bank, pencarian, sumber RIPLAY, dan modal tambah/edit.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="data" class="text-blue-600 font-semibold hover:underline">Buka</button></td></tr>
-              <tr><td class="px-3 py-2 font-semibold">3.2.3 Menu Perhitungan AHP</td><td class="px-3 py-2">Input 15 pasangan Saaty untuk 1–5 responden, log narasumber, Geometric Mean, matriks pairwise/normalisasi, dan uji CR &le; 0,10.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="ahp" class="text-blue-600 font-semibold hover:underline">Buka</button></td></tr>
-              <tr><td class="px-3 py-2 font-semibold">3.2.4 Menu Perhitungan SAW</td><td class="px-3 py-2">Penelusuran transparan Tahap 1 (X), Tahap 2 (R), dan Tahap 3 (W&times;R) untuk 30 alternatif lengkap dengan tombol unduh CSV.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="saw" class="text-blue-600 font-semibold hover:underline">Buka</button></td></tr>
-              <tr><td class="px-3 py-2 font-semibold">3.2.5 Evaluasi &amp; Sensitivitas</td><td class="px-3 py-2">Dashboard evaluasi Poin E.1–E.4 beserta simulator slider bobot kriteria, preset S1–S3, dan tabel &Delta; Rank.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="evaluasi" class="text-blue-600 font-semibold hover:underline">Buka</button></td></tr>
+              <tr><td class="px-3 py-2 font-semibold">3.2.1 Menu Utama (Dashboard)</td><td class="px-3 py-2">Ringkasan 30 alternatif, 6 kriteria, status validitas CR, rekomendasi #1, serta grafik Top 10 &amp; jenis bank.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="dashboard" class="text-red-600 font-semibold hover:underline">Buka</button></td></tr>
+              <tr><td class="px-3 py-2 font-semibold">3.2.2 Data Kriteria &amp; 30 RIPLAY</td><td class="px-3 py-2">Definisi 6 kriteria, skala 1–5, tabel 30 bank dengan filter jenis bank, pencarian, sumber RIPLAY, dan modal tambah/edit.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="data" class="text-red-600 font-semibold hover:underline">Buka</button></td></tr>
+              <tr><td class="px-3 py-2 font-semibold">3.2.3 Menu Perhitungan AHP</td><td class="px-3 py-2">Input 15 pasangan Saaty untuk 1–5 responden, log narasumber, Geometric Mean, matriks pairwise/normalisasi, dan uji CR &le; 0,10.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="ahp" class="text-red-600 font-semibold hover:underline">Buka</button></td></tr>
+              <tr><td class="px-3 py-2 font-semibold">3.2.4 Menu Perhitungan SAW</td><td class="px-3 py-2">Penelusuran transparan Tahap 1 (X), Tahap 2 (R), dan Tahap 3 (W&times;R) untuk 30 alternatif lengkap dengan tombol unduh CSV.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="saw" class="text-red-600 font-semibold hover:underline">Buka</button></td></tr>
+              <tr><td class="px-3 py-2 font-semibold">3.2.5 Evaluasi &amp; Sensitivitas</td><td class="px-3 py-2">Dashboard evaluasi Poin E.1–E.4 beserta simulator slider bobot kriteria, preset S1–S3, dan tabel &Delta; Rank.</td><td class="px-3 py-2 text-center no-print"><button type="button" data-jump="evaluasi" class="text-red-600 font-semibold hover:underline">Buka</button></td></tr>
             </tbody>
           </table>
         </div>
@@ -1015,17 +1015,17 @@
 
       <!-- Bab 4 & 5 & Daftar Pustaka -->
       <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-3 text-sm text-slate-700 leading-relaxed">
-        <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">4. Ringkasan Evaluasi &amp; Analisis Sensitivitas</h3>
+        <h3 class="text-base font-bold text-red-800 border-b border-slate-200 pb-2">4. Ringkasan Evaluasi &amp; Analisis Sensitivitas</h3>
         <div id="laporanBab4Box" class="space-y-2 text-justify"></div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-2 text-sm text-slate-700 leading-relaxed">
-          <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">5. Kesimpulan</h3>
+          <h3 class="text-base font-bold text-red-800 border-b border-slate-200 pb-2">5. Kesimpulan</h3>
           <ol id="laporanKesimpulanList" class="list-decimal pl-5 space-y-2 text-justify"></ol>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-2 text-sm text-slate-700 leading-relaxed">
-          <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">6. Saran</h3>
+          <h3 class="text-base font-bold text-red-800 border-b border-slate-200 pb-2">6. Saran</h3>
           <ol class="list-decimal pl-5 space-y-2 text-justify">
             <li><strong>Penyempurnaan Data Lapangan:</strong> Mengganti data simulasi sementara dengan hasil wawancara riil dari minimal 5 responden mahasiswa lintas program studi beserta lampiran foto dokumentasi sesuai ketentuan Poin F.7 UAS.</li>
             <li><strong>Pengembangan Sistem Lanjutan:</strong> Aplikasi web SPK dapat diperluas dengan fitur pembandingan metode pemeringkatan lain (seperti TOPSIS atau WP) serta pembaruan data RIPLAY berkala agar tetap relevan terhadap perubahan tarif perbankan di Indonesia.</li>
@@ -1035,7 +1035,7 @@
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
-        <h3 class="text-base font-bold text-[#0f2942] border-b border-slate-200 pb-2">Daftar Pustaka</h3>
+        <h3 class="text-base font-bold text-red-800 border-b border-slate-200 pb-2">Daftar Pustaka</h3>
         <ul class="space-y-1.5 pl-5 -indent-5">
           <li>Saaty, T. L. (1980). <em>The Analytic Hierarchy Process: Planning, Priority Setting, Resource Allocation</em>. New York: McGraw-Hill.</li>
           <li>Saaty, T. L. (2008). Decision making with the analytic hierarchy process. <em>International Journal of Services Sciences</em>, 1(1), 83–98.</li>
@@ -1126,7 +1126,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-3">
           <button type="button" id="cancelAltModalBtn" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 font-medium hover:bg-slate-200">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700">Simpan &amp; Hitung Ulang</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700">Simpan &amp; Hitung Ulang</button>
         </div>
       </form>
     </div>
@@ -1360,7 +1360,7 @@
     const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
     function typeBadge(type) {
-      if (type === "Digital") return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">Digital</span>';
+      if (type === "Digital") return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-800">Digital</span>';
       if (type === "Syariah") return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Syariah</span>';
       return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">Konvensional</span>';
     }
@@ -1447,10 +1447,10 @@
       const winnerGrid = document.getElementById("dashWinnerGrid");
       winnerGrid.className = top1s.length === 1 ? "grid grid-cols-1 gap-4" : "grid grid-cols-1 md:grid-cols-2 gap-4";
       winnerGrid.innerHTML = top1s.map(r => `
-        <div class="bg-white rounded-2xl border-2 border-amber-300/80 p-5 shadow-sm flex flex-col justify-between gap-4 relative overflow-hidden">
+        <div class="bg-white rounded-2xl border-2 border-red-300 p-5 shadow-sm flex flex-col justify-between gap-4 relative overflow-hidden">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 mb-2">
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 mb-2">
                 <i data-lucide="trophy" class="w-3 h-3"></i> Peringkat #1 ${top1s.length > 1 ? "Bersama" : "Terbaik"} &middot; ${esc(r.alt.code)}
               </div>
               <h4 class="text-lg font-bold text-slate-900 leading-snug">${esc(r.alt.bank)} &mdash; ${esc(r.alt.product.split(" (")[0])}</h4>
@@ -1458,7 +1458,7 @@
             </div>
             <div class="text-right shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
               <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Skor Vi</div>
-              <div class="text-xl font-extrabold text-[#0f2942] tabular-nums">${fmtNum(r.vi, 4)}</div>
+              <div class="text-xl font-extrabold text-red-800 tabular-nums">${fmtNum(r.vi, 4)}</div>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-600">
@@ -1475,8 +1475,8 @@
       const top5 = sorted.slice(0, 5);
       document.getElementById("dashTopTableBody").innerHTML = [
         ...top5.map(r => `
-          <tr class="${r.rank === 1 ? "bg-amber-50/40" : "hover:bg-slate-50"}">
-            <td class="px-4 py-3 text-center font-bold ${r.rank === 1 ? "text-amber-600" : "text-blue-700"}">#${r.rank}</td>
+          <tr class="${r.rank === 1 ? "bg-red-50/40" : "hover:bg-slate-50"}">
+            <td class="px-4 py-3 text-center font-bold ${r.rank === 1 ? "text-red-700" : "text-red-700"}">#${r.rank}</td>
             <td class="px-4 py-3">
               <span class="font-semibold text-slate-900">${esc(r.alt.bank)}</span>
               <span class="text-slate-500"> &mdash; ${esc(r.alt.product.split(" (")[0])}</span>
@@ -1487,7 +1487,7 @@
             <td class="px-4 py-3 text-right text-slate-700">${fmtRp(r.alt.c2)}</td>
             <td class="px-4 py-3 text-right text-slate-700">${fmtNum(r.alt.c4, 2)}%</td>
             <td class="px-4 py-3 text-center font-medium text-slate-700">${r.alt.c6}/5</td>
-            <td class="px-4 py-3 text-right font-bold text-[#0f2942]">${fmtNum(r.vi, 4)}</td>
+            <td class="px-4 py-3 text-right font-bold text-red-800">${fmtNum(r.vi, 4)}</td>
           </tr>
         `),
         `<tr class="bg-rose-50/50 border-t-2 border-slate-200">
@@ -1512,7 +1512,7 @@
         const subset = saw.rows.filter(r => r.alt.type === t);
         return subset.length ? subset.reduce((acc, r) => acc + r.vi, 0) / subset.length : 0;
       });
-      const typeColors = ["text-blue-700", "text-emerald-700", "text-slate-700"];
+      const typeColors = ["text-red-700", "text-emerald-700", "text-slate-700"];
       document.getElementById("dashTypeSummary").innerHTML = types.map((t, i) => `
         <div class="p-1.5 rounded-lg bg-slate-50">
           <div class="text-[10px] text-slate-500 font-medium">${t}</div>
@@ -1536,7 +1536,7 @@
             datasets: [{
               label: "Nilai Preferensi (Vi)",
               data: top10.map(r => Number(r.vi.toFixed(4))),
-              backgroundColor: top10.map(r => r.rank === 1 ? "#0f2942" : r.rank <= 3 ? "#2563eb" : "#60a5fa"),
+              backgroundColor: top10.map(r => r.rank === 1 ? "#991b1b" : r.rank <= 3 ? "#dc2626" : "#f87171"),
               borderRadius: 6
             }]
           },
@@ -1561,7 +1561,7 @@
             datasets: [{
               label: "Rata-rata Vi",
               data: avgByType.map(v => Number(v.toFixed(4))),
-              backgroundColor: ["#2563eb", "#059669", "#64748b"],
+              backgroundColor: ["#dc2626", "#059669", "#64748b"],
               borderRadius: 8
             }]
           },
@@ -1587,7 +1587,7 @@
           <td class="px-3 py-2.5 text-center">
             <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${c.type === "Cost" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">${c.type}</span>
           </td>
-          <td class="px-3 py-2.5 text-right font-semibold text-blue-700 tabular-nums">${fmtPct(ahp.weights[i])}</td>
+          <td class="px-3 py-2.5 text-right font-semibold text-red-700 tabular-nums">${fmtPct(ahp.weights[i])}</td>
           <td class="px-3 py-2.5 text-slate-600 text-xs">${c.scaleDesc}</td>
         </tr>
       `).join("");
@@ -1614,7 +1614,7 @@
           <td class="px-3 py-2 text-center">${alt.c5}</td>
           <td class="px-3 py-2 text-center">${alt.c6}</td>
           <td class="px-3 py-2 text-center whitespace-nowrap space-x-2">
-            <button type="button" data-edit-alt="${idx}" class="text-blue-600 hover:text-blue-800 font-semibold text-xs">Edit</button>
+            <button type="button" data-edit-alt="${idx}" class="text-red-600 hover:text-red-800 font-semibold text-xs">Edit</button>
             <button type="button" data-del-alt="${idx}" class="text-rose-500 hover:text-rose-700 font-semibold text-xs">Hapus</button>
           </td>
         </tr>
@@ -1639,18 +1639,18 @@
               </select>
             </td>
           `).join("")}
-          <td class="px-2.5 py-2 text-right font-bold text-blue-800 bg-blue-50/60">${fmtNum(ahp.geoMeans[pIdx], 3)}</td>
+          <td class="px-2.5 py-2 text-right font-bold text-red-800 bg-red-50/60">${fmtNum(ahp.geoMeans[pIdx], 3)}</td>
         </tr>
       `).join("");
 
       document.getElementById("respLogBody").innerHTML = state.respLog.map((r, idx) => `
         <tr class="hover:bg-slate-50">
           <td class="px-2.5 py-1.5 font-bold text-slate-700 whitespace-nowrap">${esc(r.id)}</td>
-          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="name" value="${esc(r.name)}" class="w-full min-w-[160px] px-2 py-1 text-xs border border-slate-200 rounded bg-amber-50/40" /></td>
-          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="prodi" value="${esc(r.prodi)}" class="w-full min-w-[140px] px-2 py-1 text-xs border border-slate-200 rounded bg-amber-50/40" /></td>
-          <td class="px-1.5 py-1"><input type="date" data-rlog="${idx}" data-field="date" value="${esc(r.date)}" class="px-2 py-1 text-xs border border-slate-200 rounded bg-amber-50/40" /></td>
-          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="bank" value="${esc(r.bank)}" class="w-full min-w-[120px] px-2 py-1 text-xs border border-slate-200 rounded bg-amber-50/40" /></td>
-          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="status" value="${esc(r.status)}" class="w-full min-w-[150px] px-2 py-1 text-xs border border-slate-200 rounded bg-amber-50/40" /></td>
+          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="name" value="${esc(r.name)}" class="w-full min-w-[160px] px-2 py-1 text-xs border border-slate-200 rounded bg-red-50/40" /></td>
+          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="prodi" value="${esc(r.prodi)}" class="w-full min-w-[140px] px-2 py-1 text-xs border border-slate-200 rounded bg-red-50/40" /></td>
+          <td class="px-1.5 py-1"><input type="date" data-rlog="${idx}" data-field="date" value="${esc(r.date)}" class="px-2 py-1 text-xs border border-slate-200 rounded bg-red-50/40" /></td>
+          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="bank" value="${esc(r.bank)}" class="w-full min-w-[120px] px-2 py-1 text-xs border border-slate-200 rounded bg-red-50/40" /></td>
+          <td class="px-1.5 py-1"><input data-rlog="${idx}" data-field="status" value="${esc(r.status)}" class="w-full min-w-[150px] px-2 py-1 text-xs border border-slate-200 rounded bg-red-50/40" /></td>
         </tr>
       `).join("");
 
@@ -1670,7 +1670,7 @@
         <tr class="hover:bg-slate-50">
           <td class="px-2.5 py-2 text-left font-bold text-slate-800">${c.code}</td>
           ${ahp.norm[i].map(v => `<td class="px-2 py-2">${fmtNum(v, 3)}</td>`).join("")}
-          <td class="px-2.5 py-2 font-bold text-blue-800 bg-blue-50/60">${fmtNum(ahp.weights[i], 4)}</td>
+          <td class="px-2.5 py-2 font-bold text-red-800 bg-red-50/60">${fmtNum(ahp.weights[i], 4)}</td>
         </tr>
       `).join("") + `
         <tr class="bg-slate-100 font-bold text-slate-900">
@@ -1713,7 +1713,7 @@
             datasets: [{
               label: "Bobot Prioritas (%)",
               data: ahp.weights.map(w => Number((w * 100).toFixed(2))),
-              backgroundColor: ["#1e3a5f", "#64748b", "#475569", "#94a3b8", "#2563eb", "#0ea5e9"],
+              backgroundColor: ["#7f1d1d", "#64748b", "#475569", "#94a3b8", "#dc2626", "#ef4444"],
               borderRadius: 6
             }]
           },
@@ -1735,13 +1735,13 @@
         .filter(r => filterT === "ALL" || r.alt.type === filterT);
 
       document.getElementById("sawRankBody").innerHTML = sorted.map(r => `
-        <tr class="${r.rank <= 3 ? "bg-blue-50/40" : "hover:bg-slate-50"}">
-          <td class="px-2.5 py-2 text-center font-bold ${r.rank === 1 ? "text-amber-600" : "text-slate-700"}">#${r.rank}</td>
+        <tr class="${r.rank <= 3 ? "bg-red-50/40" : "hover:bg-slate-50"}">
+          <td class="px-2.5 py-2 text-center font-bold ${r.rank === 1 ? "text-red-700" : "text-slate-700"}">#${r.rank}</td>
           <td class="px-2.5 py-2 text-left font-bold">${esc(r.alt.code)}</td>
           <td class="px-2.5 py-2 text-left">${typeBadge(r.alt.type)}</td>
           <td class="px-2.5 py-2 text-left font-medium text-slate-800">${esc(r.alt.bank)} — ${esc(r.alt.product)}</td>
           ${r.wr.map(v => `<td class="px-2 py-2">${fmtNum(v, 4)}</td>`).join("")}
-          <td class="px-2.5 py-2 font-bold text-blue-900 bg-blue-50/70">${fmtNum(r.vi, 4)}</td>
+          <td class="px-2.5 py-2 font-bold text-red-900 bg-red-50/70">${fmtNum(r.vi, 4)}</td>
         </tr>
       `).join("");
 
@@ -1779,7 +1779,7 @@
       document.getElementById("sensSumWeight").textContent = fmtNum(sensWeights.reduce((a, b) => a + b, 0), 4);
 
       document.getElementById("sensWeightPills").innerHTML = CRITERIA.map((c, i) => `
-        <div class="p-1.5 rounded-lg border ${i === state.sensTargetIdx && state.sensMode !== "baseline" ? "bg-blue-100 border-blue-400 font-bold text-blue-900" : "bg-white border-slate-200 text-slate-700"}">
+        <div class="p-1.5 rounded-lg border ${i === state.sensTargetIdx && state.sensMode !== "baseline" ? "bg-red-100 border-red-400 font-bold text-red-900" : "bg-white border-slate-200 text-slate-700"}">
           <div>${c.code}</div>
           <div>${fmtPct(sensWeights[i])}</div>
         </div>
@@ -1801,7 +1801,7 @@
             <td class="px-3 py-2 text-left font-medium text-slate-800">${esc(baseRow.alt.bank)} — ${esc(baseRow.alt.product)}</td>
             <td class="px-3 py-2">${fmtNum(baseRow.vi, 4)}</td>
             <td class="px-3 py-2 text-center font-semibold">#${baseRow.rank}</td>
-            <td class="px-3 py-2 font-semibold text-blue-800">${fmtNum(sRow.vi, 4)}</td>
+            <td class="px-3 py-2 font-semibold text-red-800">${fmtNum(sRow.vi, 4)}</td>
             <td class="px-3 py-2 text-center font-bold">#${sRow.rank}</td>
             <td class="px-3 py-2 text-center">${deltaHtml}</td>
           </tr>
@@ -1814,7 +1814,7 @@
         stabEl.className = "inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
         stabEl.textContent = "Baseline / Sangat Stabil";
       } else if (changed <= 15) {
-        stabEl.className = "inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800";
+        stabEl.className = "inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800";
         stabEl.textContent = "Cukup Stabil";
       } else if (changed <= 20) {
         stabEl.className = "inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
@@ -1833,7 +1833,7 @@
       document.getElementById("evalTopBottomBody").innerHTML = [
         ...top5.map(r => `
           <tr class="hover:bg-slate-50">
-            <td class="px-2.5 py-2 font-bold text-blue-700 whitespace-nowrap">Top #${r.rank}</td>
+            <td class="px-2.5 py-2 font-bold text-red-700 whitespace-nowrap">Top #${r.rank}</td>
             <td class="px-2.5 py-2 font-medium text-slate-800">${esc(r.alt.code)} · ${esc(r.alt.bank)} — ${esc(r.alt.product)}</td>
             <td class="px-2.5 py-2">${typeBadge(r.alt.type)}</td>
             <td class="px-2.5 py-2 text-right font-bold">${fmtNum(r.vi, 4)}</td>
@@ -1857,7 +1857,7 @@
           <td class="px-2.5 py-2 text-left font-medium text-slate-800">${c.code} ${c.name}</td>
           <td class="px-2.5 py-2">${fmtPct(ahp.weights[j])}</td>
           <td class="px-2.5 py-2">${fmtNum(avgWR[j], 4)}</td>
-          <td class="px-2.5 py-2 font-bold text-blue-800">${fmtPct(totalAvgVi > 0 ? avgWR[j] / totalAvgVi : 0)}</td>
+          <td class="px-2.5 py-2 font-bold text-red-800">${fmtPct(totalAvgVi > 0 ? avgWR[j] / totalAvgVi : 0)}</td>
         </tr>
       `).join("") + `
         <tr class="bg-slate-100 font-bold text-slate-900">
