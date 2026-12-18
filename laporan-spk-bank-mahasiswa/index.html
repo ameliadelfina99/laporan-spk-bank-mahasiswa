@@ -712,9 +712,45 @@
             <button type="button" data-saw-stage="norm" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-red-700">Tahap 2: Matriks Normalisasi (R)</button>
             <button type="button" data-saw-stage="matrix" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-red-700">Tahap 1: Matriks Keputusan (X)</button>
           </div>
-          <button type="button" id="exportPdfBtn" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition flex items-center gap-1.5 self-start sm:self-auto">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh PDF (Tahap 1&ndash;3)
-          </button>
+          <div id="exportPdfWrap" class="relative self-start sm:self-auto">
+            <button type="button" id="exportPdfMenuBtn" aria-haspopup="true" aria-expanded="false" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition inline-flex items-center gap-1.5 shadow-sm shadow-red-600/20">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh PDF <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-90"></i>
+            </button>
+            <div id="exportPdfMenu" class="hidden absolute left-0 sm:left-auto sm:right-0 mt-2 w-72 bg-white rounded-xl border border-slate-200 shadow-xl p-3 z-20 text-left">
+              <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Pilih Tahap PDF</span>
+                <button type="button" id="pdfSelectAllBtn" class="text-[11px] font-semibold text-red-600 hover:text-red-800 hover:underline">Pilih semua</button>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50">
+                  <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                    <input type="checkbox" class="saw-pdf-stage-cb w-3.5 h-3.5 rounded accent-red-600" value="1" checked />
+                    <span class="text-xs text-slate-800 truncate"><strong>Tahap 1</strong> &middot; Matriks (X)</span>
+                  </label>
+                  <button type="button" data-only-stage="1" class="saw-pdf-only-btn text-[10px] font-semibold px-2 py-0.5 rounded-md bg-red-50 text-red-700 hover:bg-red-600 hover:text-white transition shrink-0">Saja</button>
+                </div>
+                <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50">
+                  <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                    <input type="checkbox" class="saw-pdf-stage-cb w-3.5 h-3.5 rounded accent-red-600" value="2" checked />
+                    <span class="text-xs text-slate-800 truncate"><strong>Tahap 2</strong> &middot; Normalisasi (R)</span>
+                  </label>
+                  <button type="button" data-only-stage="2" class="saw-pdf-only-btn text-[10px] font-semibold px-2 py-0.5 rounded-md bg-red-50 text-red-700 hover:bg-red-600 hover:text-white transition shrink-0">Saja</button>
+                </div>
+                <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50">
+                  <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                    <input type="checkbox" class="saw-pdf-stage-cb w-3.5 h-3.5 rounded accent-red-600" value="3" checked />
+                    <span class="text-xs text-slate-800 truncate"><strong>Tahap 3</strong> &middot; Terbobot &amp; Peringkat</span>
+                  </label>
+                  <button type="button" data-only-stage="3" class="saw-pdf-only-btn text-[10px] font-semibold px-2 py-0.5 rounded-md bg-red-50 text-red-700 hover:bg-red-600 hover:text-white transition shrink-0">Saja</button>
+                </div>
+              </div>
+              <div class="mt-2.5 pt-2.5 border-t border-slate-100">
+                <button type="button" id="exportPdfBtn" class="w-full px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> <span id="exportPdfBtnLabel">Unduh PDF (Tahap 1&ndash;3)</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Stage 3: Weighted & Ranking -->
@@ -2043,7 +2079,12 @@
       document.getElementById("altModal").classList.add("hidden");
     }
 
-    function exportSawPdf() {
+    function exportSawPdf(stages = [1, 2, 3]) {
+      const selected = [...new Set((Array.isArray(stages) ? stages : [1, 2, 3]).map(Number).filter(s => s === 1 || s === 2 || s === 3))].sort((a, b) => a - b);
+      if (!selected.length) {
+        showToast("Pilih minimal 1 tahap SAW untuk diunduh.", "error");
+        return;
+      }
       if (!window.jspdf || !window.jspdf.jsPDF) {
         showToast("Pustaka PDF gagal dimuat. Periksa koneksi internet lalu coba lagi.", "error");
         return;
@@ -2054,6 +2095,17 @@
         showToast("Plugin tabel PDF gagal dimuat. Muat ulang halaman lalu coba lagi.", "error");
         return;
       }
+
+      const stageLabel = selected.length === 3
+        ? "Tahap 1-3"
+        : selected.length === 1
+          ? `Tahap ${selected[0]}`
+          : `Tahap ${selected.join(" & ")}`;
+      const fileSlug = selected.length === 3
+        ? "Tahap_1-3"
+        : selected.length === 1
+          ? (selected[0] === 1 ? "Tahap_1_Matriks_X" : selected[0] === 2 ? "Tahap_2_Normalisasi_R" : "Tahap_3_Peringkat")
+          : `Tahap_${selected.join("_dan_")}`;
 
       const ahp = computeAHP();
       const saw = computeSAW(ahp.weights);
@@ -2107,7 +2159,7 @@
         doc.setFont("helvetica", "bold");
         doc.setFontSize(8.5);
         doc.setTextColor(15, 23, 42);
-        doc.text("Perhitungan SAW (Tahap 1-3) - Pemilihan Bank Terbaik bagi Mahasiswa", margin, 10.5);
+        doc.text(`Perhitungan SAW (${stageLabel}) - Pemilihan Bank Terbaik bagi Mahasiswa`, margin, 10.5);
         doc.setFont("helvetica", "normal");
         doc.setFontSize(7.0);
         doc.setTextColor(100, 116, 139);
@@ -2130,14 +2182,14 @@
         }
       };
 
-      // ==================== PAGE 1: HEADER + TAHAP 1 (MATRIKS X) ====================
+      // ==================== COVER HEADER (PAGE 1) ====================
       doc.setFillColor(220, 38, 38);
       doc.rect(margin, 8, 2.2, 11, "F");
 
       doc.setFont("helvetica", "bold");
       doc.setFontSize(13);
       doc.setTextColor(15, 23, 42);
-      doc.text("Laporan Perhitungan SAW (Tahap 1-3)", margin + 5, 13);
+      doc.text(`Laporan Perhitungan SAW (${stageLabel})`, margin + 5, 13);
 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8.2);
@@ -2168,11 +2220,21 @@
       doc.setTextColor(51, 65, 85);
       doc.text(pdfText(`Bobot Kriteria: ${weightsLine}`), margin + 3.5, 30.2);
 
-      drawSectionHeader(
-        35.0,
-        "Tahap 1: Matriks Keputusan (X)",
-        "Konversi data mentah RIPLAY ke skala penilaian 1-5 beserta nilai Min (acuan Cost) dan Max (acuan Benefit) tiap kriteria."
-      );
+      const stageSpacing = (isFirst) => ({
+        sectionY: isFirst ? 35.0 : 15.0,
+        startY: isFirst ? 42.6 : 22.8,
+        fontSize: isFirst ? 6.7 : 6.9,
+        padY: isFirst ? 0.85 : 1.05
+      });
+
+      const renderStage1 = (isFirst) => {
+        if (!isFirst) { doc.addPage(); drawContinuationTop(); }
+        const sp = stageSpacing(isFirst);
+        drawSectionHeader(
+          sp.sectionY,
+          "Tahap 1: Matriks Keputusan (X)",
+          "Konversi data mentah RIPLAY ke skala penilaian 1-5 beserta nilai Min (acuan Cost) dan Max (acuan Benefit) tiap kriteria."
+        );
 
       const matrixHead = [[
         "Kode", "Jenis", "Bank & Produk",
@@ -2195,13 +2257,13 @@
 
       doc.autoTable({
         ...baseTableStyles,
-        startY: 42.6,
+        startY: sp.startY,
         head: matrixHead,
         body: matrixBody,
         styles: {
           font: "helvetica",
-          fontSize: 6.7,
-          cellPadding: { top: 0.85, right: 1.6, bottom: 0.85, left: 1.6 },
+          fontSize: sp.fontSize,
+          cellPadding: { top: sp.padY, right: 1.6, bottom: sp.padY, left: 1.6 },
           textColor: [30, 41, 59],
           lineColor: [226, 232, 240],
           lineWidth: 0.2,
@@ -2229,15 +2291,16 @@
           }
         }
       });
+      };
 
-      // ==================== PAGE 2: TAHAP 2 (MATRIKS NORMALISASI R) ====================
-      doc.addPage();
-      drawContinuationTop();
-      drawSectionHeader(
-        15.0,
-        "Tahap 2: Matriks Normalisasi (R)",
-        "Rumus: Cost (C1, C2, C3, C5) = Min(Xj) / Xij   |   Benefit (C4, C6) = Xij / Max(Xj)"
-      );
+      const renderStage2 = (isFirst) => {
+        if (!isFirst) { doc.addPage(); drawContinuationTop(); }
+        const sp = stageSpacing(isFirst);
+        drawSectionHeader(
+          sp.sectionY,
+          "Tahap 2: Matriks Normalisasi (R)",
+          "Rumus: Cost (C1, C2, C3, C5) = Min(Xj) / Xij   |   Benefit (C4, C6) = Xij / Max(Xj)"
+        );
 
       const normHead = [[
         "Kode", "Jenis", "Bank & Produk",
@@ -2252,13 +2315,13 @@
 
       doc.autoTable({
         ...baseTableStyles,
-        startY: 22.8,
+        startY: sp.startY,
         head: normHead,
         body: normBody,
         styles: {
           font: "helvetica",
-          fontSize: 6.9,
-          cellPadding: { top: 1.05, right: 1.6, bottom: 1.05, left: 1.6 },
+          fontSize: sp.fontSize,
+          cellPadding: { top: sp.padY, right: 1.6, bottom: sp.padY, left: 1.6 },
           textColor: [30, 41, 59],
           lineColor: [226, 232, 240],
           lineWidth: 0.2,
@@ -2286,15 +2349,16 @@
           }
         }
       });
+      };
 
-      // ==================== PAGE 3: TAHAP 3 (TERBOBOT WxR & PERINGKAT) ====================
-      doc.addPage();
-      drawContinuationTop();
-      drawSectionHeader(
-        15.0,
-        "Tahap 3: Matriks Terbobot (W x R) & Peringkat Akhir",
-        "Rumus: Vi = Sigma (Wj x rij)   |   Diurutkan dari nilai preferensi tertinggi (#1) ke terendah."
-      );
+      const renderStage3 = (isFirst) => {
+        if (!isFirst) { doc.addPage(); drawContinuationTop(); }
+        const sp = stageSpacing(isFirst);
+        drawSectionHeader(
+          sp.sectionY,
+          "Tahap 3: Matriks Terbobot (W x R) & Peringkat Akhir",
+          "Rumus: Vi = Sigma (Wj x rij)   |   Diurutkan dari nilai preferensi tertinggi (#1) ke terendah."
+        );
 
       const rankHead = [[
         "Rank", "Kode", "Jenis", "Bank & Produk",
@@ -2311,13 +2375,13 @@
 
       doc.autoTable({
         ...baseTableStyles,
-        startY: 22.8,
+        startY: sp.startY,
         head: rankHead,
         body: rankBody,
         styles: {
           font: "helvetica",
-          fontSize: 6.9,
-          cellPadding: { top: 1.05, right: 1.6, bottom: 1.05, left: 1.6 },
+          fontSize: sp.fontSize,
+          cellPadding: { top: sp.padY, right: 1.6, bottom: sp.padY, left: 1.6 },
           textColor: [30, 41, 59],
           lineColor: [226, 232, 240],
           lineWidth: 0.2,
@@ -2362,6 +2426,10 @@
           }
         }
       });
+      };
+
+      const stageRenderers = { 1: renderStage1, 2: renderStage2, 3: renderStage3 };
+      selected.forEach((stageNum, idx) => stageRenderers[stageNum](idx === 0));
 
       // Top accent bar & footer on every page
       const totalPages = doc.internal.getNumberOfPages();
@@ -2382,8 +2450,8 @@
         doc.text(`Halaman ${i} dari ${totalPages}`, pageW - margin, pageH - 5.2, { align: "right" });
       }
 
-      doc.save("Perhitungan_SAW_Tahap_1-3_Bank_Mahasiswa.pdf");
-      showToast("File PDF perhitungan SAW (Tahap 1-3) berhasil diunduh.", "success");
+      doc.save(`Perhitungan_SAW_${fileSlug}_Bank_Mahasiswa.pdf`);
+      showToast(`File PDF perhitungan SAW (${stageLabel}) berhasil diunduh.`, "success");
     }
 
     // ==================== SIMULASI MANDIRI (CUSTOM XLSX AHP + SAW) ====================
@@ -3875,7 +3943,57 @@
         });
       });
       document.getElementById("sawFilterType").addEventListener("change", () => renderSawTab(computeSAW(computeAHP().weights)));
-      document.getElementById("exportPdfBtn").addEventListener("click", exportSawPdf);
+      // Flexible SAW PDF stage selector menu
+      const pdfWrap = document.getElementById("exportPdfWrap");
+      const pdfMenuBtn = document.getElementById("exportPdfMenuBtn");
+      const pdfMenu = document.getElementById("exportPdfMenu");
+      const pdfBtn = document.getElementById("exportPdfBtn");
+      const pdfBtnLabel = document.getElementById("exportPdfBtnLabel");
+      const pdfCbs = () => Array.from(document.querySelectorAll(".saw-pdf-stage-cb"));
+      const getSelectedPdfStages = () => pdfCbs().filter(cb => cb.checked).map(cb => Number(cb.value));
+      const closePdfMenu = () => {
+        pdfMenu.classList.add("hidden");
+        pdfMenuBtn.setAttribute("aria-expanded", "false");
+      };
+      const updatePdfBtnState = () => {
+        const sel = getSelectedPdfStages();
+        pdfBtn.disabled = sel.length === 0;
+        if (sel.length === 0) pdfBtnLabel.textContent = "Pilih minimal 1 tahap";
+        else if (sel.length === 3) pdfBtnLabel.textContent = "Unduh PDF (Tahap 1–3)";
+        else if (sel.length === 1) pdfBtnLabel.textContent = `Unduh PDF (Tahap ${sel[0]})`;
+        else pdfBtnLabel.textContent = `Unduh PDF (Tahap ${sel.join(" & ")})`;
+      };
+      pdfMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = pdfMenu.classList.contains("hidden");
+        pdfMenu.classList.toggle("hidden", !willOpen);
+        pdfMenuBtn.setAttribute("aria-expanded", String(willOpen));
+      });
+      pdfMenu.addEventListener("click", (e) => e.stopPropagation());
+      document.addEventListener("click", (e) => {
+        if (!pdfWrap.contains(e.target)) closePdfMenu();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closePdfMenu();
+      });
+      pdfCbs().forEach(cb => cb.addEventListener("change", updatePdfBtnState));
+      document.getElementById("pdfSelectAllBtn").addEventListener("click", () => {
+        pdfCbs().forEach(cb => { cb.checked = true; });
+        updatePdfBtnState();
+      });
+      document.querySelectorAll(".saw-pdf-only-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const st = Number(btn.dataset.onlyStage);
+          closePdfMenu();
+          exportSawPdf([st]);
+        });
+      });
+      pdfBtn.addEventListener("click", () => {
+        const sel = getSelectedPdfStages();
+        if (!sel.length) return;
+        closePdfMenu();
+        exportSawPdf(sel);
+      });
 
       // Sensitivity controls
       document.getElementById("sensCriterionSelect").addEventListener("change", (e) => {
