@@ -713,7 +713,7 @@
             <button type="button" data-saw-stage="matrix" class="subtab-btn pb-2 text-sm text-slate-600 hover:text-red-700">Tahap 1: Matriks Keputusan (X)</button>
           </div>
           <button type="button" id="exportPdfBtn" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition flex items-center gap-1.5 self-start sm:self-auto">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Peringkat PDF
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh PDF (Tahap 1&ndash;3)
           </button>
         </div>
 
@@ -2068,6 +2068,7 @@
       const pageW = doc.internal.pageSize.getWidth();
       const pageH = doc.internal.pageSize.getHeight();
       const margin = 14;
+      const usableW = pageW - margin * 2;
 
       const nowStr = new Intl.DateTimeFormat("id-ID", {
         day: "2-digit", month: "long", year: "numeric",
@@ -2083,53 +2084,223 @@
         : "-";
       const weightsLine = CRITERIA.map((c, i) => `${c.code} ${fmtPct(ahp.weights[i])}`).join("  |  ");
 
-      // Header accent & title
-      doc.setFillColor(220, 38, 38);
-      doc.rect(0, 0, pageW, 2.5, "F");
+      const colorByType = (type) => {
+        if (type === "Digital") return [153, 27, 27];
+        if (type === "Syariah") return [6, 95, 70];
+        return [51, 65, 85];
+      };
 
+      const drawSectionHeader = (y, title, subtitle) => {
+        doc.setFillColor(153, 27, 27);
+        doc.rect(margin, y, 2, 6.2, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.2);
+        doc.setTextColor(15, 23, 42);
+        doc.text(pdfText(title), margin + 4, y + 3.0);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(6.9);
+        doc.setTextColor(71, 85, 105);
+        doc.text(pdfText(subtitle), margin + 4, y + 6.0);
+      };
+
+      const drawContinuationTop = () => {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text("Perhitungan SAW (Tahap 1-3) - Pemilihan Bank Terbaik bagi Mahasiswa", margin, 10.5);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7.0);
+        doc.setTextColor(100, 116, 139);
+        doc.text(pdfText(`Mode AHP: ${modeLabel}  |  CR = ${fmtNum(ahp.cr, 4)}`), pageW - margin, 10.5, { align: "right" });
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.25);
+        doc.line(margin, 12.2, pageW - margin, 12.2);
+      };
+
+      const baseTableStyles = {
+        theme: "grid",
+        margin: { top: 14, left: margin, right: margin, bottom: 11 },
+        showHead: "everyPage",
+        headStyles: {
+          fillColor: [153, 27, 27],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+          fontSize: 7.0,
+          cellPadding: { top: 1.5, right: 1.6, bottom: 1.5, left: 1.6 }
+        }
+      };
+
+      // ==================== PAGE 1: HEADER + TAHAP 1 (MATRIKS X) ====================
       doc.setFillColor(220, 38, 38);
-      doc.rect(margin, 9, 2.2, 11.5, "F");
+      doc.rect(margin, 8, 2.2, 11, "F");
 
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(13.5);
+      doc.setFontSize(13);
       doc.setTextColor(15, 23, 42);
-      doc.text("Hasil Peringkat Pemilihan Bank Terbaik bagi Mahasiswa", margin + 5, 14);
+      doc.text("Laporan Perhitungan SAW (Tahap 1-3)", margin + 5, 13);
 
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.5);
+      doc.setFontSize(8.2);
       doc.setTextColor(71, 85, 105);
-      doc.text("Metode Analytical Hierarchy Process (AHP) & Simple Additive Weighting (SAW)", margin + 5, 19);
+      doc.text("Pemilihan Bank Terbaik bagi Mahasiswa - Metode AHP & Simple Additive Weighting (SAW)", margin + 5, 17.8);
 
-      doc.setFontSize(7.5);
+      doc.setFontSize(7.2);
       doc.setTextColor(100, 116, 139);
-      doc.text(`Dicetak: ${pdfText(nowStr)}`, pageW - margin, 13.5, { align: "right" });
-      doc.text(`Total Alternatif: ${sorted.length} Bank`, pageW - margin, 18.2, { align: "right" });
+      doc.text(`Dicetak: ${pdfText(nowStr)}`, pageW - margin, 12.5, { align: "right" });
+      doc.text(`Total Alternatif: ${sorted.length} Bank`, pageW - margin, 17.0, { align: "right" });
 
       // Summary strip
       doc.setFillColor(254, 242, 242);
       doc.setDrawColor(254, 202, 202);
       doc.setLineWidth(0.3);
-      doc.roundedRect(margin, 23.5, pageW - margin * 2, 11.5, 1.5, 1.5, "FD");
+      doc.roundedRect(margin, 21.8, usableW, 10.6, 1.4, 1.4, "FD");
 
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(7.5);
+      doc.setFontSize(7.2);
       doc.setTextColor(153, 27, 27);
       doc.text(
         pdfText(`Mode AHP: ${modeLabel}   |   CR = ${fmtNum(ahp.cr, 4)} (${ahp.valid ? "Konsisten" : "Tidak Konsisten"})   |   Peringkat #1: ${topLabel}`),
-        margin + 3.5, 28
+        margin + 3.5, 26.0
       );
 
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.2);
+      doc.setFontSize(6.9);
       doc.setTextColor(51, 65, 85);
-      doc.text(pdfText(`Bobot Kriteria: ${weightsLine}`), margin + 3.5, 32.5);
+      doc.text(pdfText(`Bobot Kriteria: ${weightsLine}`), margin + 3.5, 30.2);
 
-      // Ranking table
-      const head = [[
+      drawSectionHeader(
+        35.0,
+        "Tahap 1: Matriks Keputusan (X)",
+        "Konversi data mentah RIPLAY ke skala penilaian 1-5 beserta nilai Min (acuan Cost) dan Max (acuan Benefit) tiap kriteria."
+      );
+
+      const matrixHead = [[
+        "Kode", "Jenis", "Bank & Produk",
+        "X1 (Cost)", "X2 (Cost)", "X3 (Cost)", "X4 (Benefit)", "X5 (Cost)", "X6 (Benefit)"
+      ]];
+      const matrixBody = saw.rows.map(r => [
+        pdfText(r.alt.code),
+        pdfText(r.alt.type),
+        pdfText(`${r.alt.bank} - ${r.alt.product}`),
+        ...r.x.map(v => String(v))
+      ]);
+      matrixBody.push([
+        { content: "Nilai Min (Pembilang Cost)", colSpan: 3, styles: { halign: "left", fontStyle: "bold", fillColor: [241, 245, 249], textColor: [15, 23, 42] } },
+        ...saw.mins.map(v => ({ content: String(v), styles: { halign: "center", fontStyle: "bold", fillColor: [241, 245, 249], textColor: [190, 18, 60] } }))
+      ]);
+      matrixBody.push([
+        { content: "Nilai Max (Penyebut Benefit)", colSpan: 3, styles: { halign: "left", fontStyle: "bold", fillColor: [241, 245, 249], textColor: [15, 23, 42] } },
+        ...saw.maxs.map(v => ({ content: String(v), styles: { halign: "center", fontStyle: "bold", fillColor: [241, 245, 249], textColor: [4, 120, 87] } }))
+      ]);
+
+      doc.autoTable({
+        ...baseTableStyles,
+        startY: 42.6,
+        head: matrixHead,
+        body: matrixBody,
+        styles: {
+          font: "helvetica",
+          fontSize: 6.7,
+          cellPadding: { top: 0.85, right: 1.6, bottom: 0.85, left: 1.6 },
+          textColor: [30, 41, 59],
+          lineColor: [226, 232, 240],
+          lineWidth: 0.2,
+          valign: "middle"
+        },
+        headStyles: { ...baseTableStyles.headStyles, halign: "center" },
+        columnStyles: {
+          0: { cellWidth: 14, halign: "left", fontStyle: "bold" },
+          1: { cellWidth: 24, halign: "left", fontStyle: "bold" },
+          2: { cellWidth: 87, halign: "left" },
+          3: { cellWidth: 24, halign: "center", fontStyle: "bold" },
+          4: { cellWidth: 24, halign: "center", fontStyle: "bold" },
+          5: { cellWidth: 24, halign: "center", fontStyle: "bold" },
+          6: { cellWidth: 24, halign: "center", fontStyle: "bold" },
+          7: { cellWidth: 24, halign: "center", fontStyle: "bold" },
+          8: { cellWidth: 24, halign: "center", fontStyle: "bold" }
+        },
+        didParseCell(data) {
+          if (data.section === "head" && data.column.index <= 2) {
+            data.cell.styles.halign = "left";
+          }
+          if (data.section === "body" && data.row.index < saw.rows.length) {
+            if (data.row.index % 2 === 1) data.cell.styles.fillColor = [248, 250, 252];
+            if (data.column.index === 1) data.cell.styles.textColor = colorByType(saw.rows[data.row.index].alt.type);
+          }
+        }
+      });
+
+      // ==================== PAGE 2: TAHAP 2 (MATRIKS NORMALISASI R) ====================
+      doc.addPage();
+      drawContinuationTop();
+      drawSectionHeader(
+        15.0,
+        "Tahap 2: Matriks Normalisasi (R)",
+        "Rumus: Cost (C1, C2, C3, C5) = Min(Xj) / Xij   |   Benefit (C4, C6) = Xij / Max(Xj)"
+      );
+
+      const normHead = [[
+        "Kode", "Jenis", "Bank & Produk",
+        "R1 (Cost)", "R2 (Cost)", "R3 (Cost)", "R4 (Benefit)", "R5 (Cost)", "R6 (Benefit)"
+      ]];
+      const normBody = saw.rows.map(r => [
+        pdfText(r.alt.code),
+        pdfText(r.alt.type),
+        pdfText(`${r.alt.bank} - ${r.alt.product}`),
+        ...r.r.map(v => fmtNum(v, 3))
+      ]);
+
+      doc.autoTable({
+        ...baseTableStyles,
+        startY: 22.8,
+        head: normHead,
+        body: normBody,
+        styles: {
+          font: "helvetica",
+          fontSize: 6.9,
+          cellPadding: { top: 1.05, right: 1.6, bottom: 1.05, left: 1.6 },
+          textColor: [30, 41, 59],
+          lineColor: [226, 232, 240],
+          lineWidth: 0.2,
+          valign: "middle"
+        },
+        headStyles: { ...baseTableStyles.headStyles, halign: "right" },
+        columnStyles: {
+          0: { cellWidth: 14, halign: "left", fontStyle: "bold" },
+          1: { cellWidth: 24, halign: "left", fontStyle: "bold" },
+          2: { cellWidth: 87, halign: "left" },
+          3: { cellWidth: 24, halign: "right" },
+          4: { cellWidth: 24, halign: "right" },
+          5: { cellWidth: 24, halign: "right" },
+          6: { cellWidth: 24, halign: "right" },
+          7: { cellWidth: 24, halign: "right" },
+          8: { cellWidth: 24, halign: "right" }
+        },
+        didParseCell(data) {
+          if (data.section === "head" && data.column.index <= 2) {
+            data.cell.styles.halign = "left";
+          }
+          if (data.section === "body") {
+            if (data.row.index % 2 === 1) data.cell.styles.fillColor = [248, 250, 252];
+            if (data.column.index === 1) data.cell.styles.textColor = colorByType(saw.rows[data.row.index].alt.type);
+          }
+        }
+      });
+
+      // ==================== PAGE 3: TAHAP 3 (TERBOBOT WxR & PERINGKAT) ====================
+      doc.addPage();
+      drawContinuationTop();
+      drawSectionHeader(
+        15.0,
+        "Tahap 3: Matriks Terbobot (W x R) & Peringkat Akhir",
+        "Rumus: Vi = Sigma (Wj x rij)   |   Diurutkan dari nilai preferensi tertinggi (#1) ke terendah."
+      );
+
+      const rankHead = [[
         "Rank", "Kode", "Jenis", "Bank & Produk",
         "W1xR1", "W2xR2", "W3xR3", "W4xR4", "W5xR5", "W6xR6", "Nilai Vi"
       ]];
-      const body = sorted.map(r => [
+      const rankBody = sorted.map(r => [
         `#${r.rank}`,
         pdfText(r.alt.code),
         pdfText(r.alt.type),
@@ -2139,29 +2310,20 @@
       ]);
 
       doc.autoTable({
-        startY: 38,
-        margin: { top: 14, left: margin, right: margin, bottom: 13 },
-        showHead: "everyPage",
-        head,
-        body,
-        theme: "grid",
+        ...baseTableStyles,
+        startY: 22.8,
+        head: rankHead,
+        body: rankBody,
         styles: {
           font: "helvetica",
-          fontSize: 7.2,
-          cellPadding: { top: 1.45, right: 1.8, bottom: 1.45, left: 1.8 },
+          fontSize: 6.9,
+          cellPadding: { top: 1.05, right: 1.6, bottom: 1.05, left: 1.6 },
           textColor: [30, 41, 59],
           lineColor: [226, 232, 240],
           lineWidth: 0.2,
           valign: "middle"
         },
-        headStyles: {
-          fillColor: [153, 27, 27],
-          textColor: [255, 255, 255],
-          fontStyle: "bold",
-          fontSize: 7.3,
-          halign: "right",
-          cellPadding: { top: 2, right: 1.8, bottom: 2, left: 1.8 }
-        },
+        headStyles: { ...baseTableStyles.headStyles, halign: "right" },
         columnStyles: {
           0: { cellWidth: 11, halign: "center", fontStyle: "bold" },
           1: { cellWidth: 13, halign: "left", fontStyle: "bold" },
@@ -2176,8 +2338,9 @@
           10: { cellWidth: 22, halign: "right", fontStyle: "bold" }
         },
         didParseCell(data) {
-          if (data.section === "head" && data.column.index <= 3) {
-            data.cell.styles.halign = data.column.index === 0 ? "center" : "left";
+          if (data.section === "head") {
+            if (data.column.index <= 3) data.cell.styles.halign = data.column.index === 0 ? "center" : "left";
+            if (data.column.index === 10) data.cell.styles.fillColor = [127, 29, 29];
           }
           if (data.section === "body") {
             const rowObj = sorted[data.row.index];
@@ -2190,9 +2353,7 @@
               data.cell.styles.textColor = [185, 28, 28];
             }
             if (data.column.index === 2 && rowObj) {
-              if (rowObj.alt.type === "Digital") data.cell.styles.textColor = [153, 27, 27];
-              else if (rowObj.alt.type === "Syariah") data.cell.styles.textColor = [6, 95, 70];
-              else data.cell.styles.textColor = [51, 65, 85];
+              data.cell.styles.textColor = colorByType(rowObj.alt.type);
             }
             if (data.column.index === 10) {
               data.cell.styles.fillColor = rowObj && rowObj.rank <= 3 ? [254, 226, 226] : [254, 242, 242];
@@ -2202,25 +2363,27 @@
         }
       });
 
-      // Footer on every page
+      // Top accent bar & footer on every page
       const totalPages = doc.internal.getNumberOfPages();
       for (let i = 1; i <= totalPages; i++) {
         doc.setPage(i);
+        doc.setFillColor(220, 38, 38);
+        doc.rect(0, 0, pageW, 2.5, "F");
         doc.setDrawColor(226, 232, 240);
         doc.setLineWidth(0.25);
-        doc.line(margin, pageH - 9.5, pageW - margin, pageH - 9.5);
+        doc.line(margin, pageH - 8.5, pageW - margin, pageH - 8.5);
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(6.8);
+        doc.setFontSize(6.7);
         doc.setTextColor(100, 116, 139);
         doc.text(
-          "Sumber data: RIPLAY resmi masing-masing bank  |  Rumus: Vi = Sigma (Wj x rij)  |  Cost: C1, C2, C3, C5  |  Benefit: C4, C6",
-          margin, pageH - 6
+          "Sumber data: RIPLAY resmi masing-masing bank  |  Cost: C1, C2, C3, C5  |  Benefit: C4, C6",
+          margin, pageH - 5.2
         );
-        doc.text(`Halaman ${i} dari ${totalPages}`, pageW - margin, pageH - 6, { align: "right" });
+        doc.text(`Halaman ${i} dari ${totalPages}`, pageW - margin, pageH - 5.2, { align: "right" });
       }
 
-      doc.save("Hasil_Peringkat_SAW_Bank_Mahasiswa.pdf");
-      showToast("File PDF peringkat SAW berhasil diunduh.", "success");
+      doc.save("Perhitungan_SAW_Tahap_1-3_Bank_Mahasiswa.pdf");
+      showToast("File PDF perhitungan SAW (Tahap 1-3) berhasil diunduh.", "success");
     }
 
     // ==================== SIMULASI MANDIRI (CUSTOM XLSX AHP + SAW) ====================
